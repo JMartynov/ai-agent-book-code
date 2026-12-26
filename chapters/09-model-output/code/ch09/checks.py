@@ -1,0 +1,55 @@
+"""Compares the ids and codes in an answer with what the model was given."""
+
+from __future__ import annotations
+
+import re
+
+# region: checks
+EXACT_VALUE = re.compile(r"\b[A-Z]{2,}-\d+\b")
+
+
+def missing_loose(answer: str, evidence: str) -> list[str]:
+    return [v for v in EXACT_VALUE.findall(answer) if v not in evidence]
+
+
+def missing(answer: str, evidence: str) -> list[str]:
+    seen = set(EXACT_VALUE.findall(evidence))
+    return [v for v in EXACT_VALUE.findall(answer) if v not in seen]
+
+
+# endregion: checks
+
+
+# region: articles
+ARTICLE = re.compile(r"\bKB-\d+\b")
+
+
+def not_our_articles(answer: str, articles: str) -> list[str]:
+    ours = set(ARTICLE.findall(articles))
+    return [v for v in ARTICLE.findall(answer) if v not in ours]
+
+
+# endregion: articles
+
+
+# region: customer
+def only_from_the_customer(answer: str, ticket: str, articles: str) -> list[str]:
+    in_ticket = set(EXACT_VALUE.findall(ticket))
+    return [v for v in missing(answer, articles) if v in in_ticket]
+
+
+# endregion: customer
+
+
+# region: remark
+def remark(answer: str, ticket: str, articles: str) -> str:
+    ours = set(EXACT_VALUE.findall(answer)) & set(EXACT_VALUE.findall(articles))
+    doubtful = set(only_from_the_customer(answer, ticket, articles))
+    return (
+        f"Found in our articles: {', '.join(sorted(ours)) or 'nothing'}. "
+        f"Named only by the customer: {', '.join(sorted(doubtful)) or 'nothing'}. "
+        "Not checked: the meaning."
+    )
+
+
+# endregion: remark

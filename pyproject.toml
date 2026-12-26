@@ -1,0 +1,33 @@
+[project]
+name = "ai-agent-book-code"
+version = "1.0.0"
+description = "Runnable examples of the book Building an AI Agent Like a Staff Engineer"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "chapters", "assembly"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603"]
+"chapters/*/tests/*" = ["S101"]
+"assembly/tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["tests", "chapters", "assembly"]
+mypy_path = "chapters/01-limits/code:chapters/01-limits/tests:chapters/02-decisions/code:chapters/02-decisions/tests:chapters/03-plan-by-risk/code:chapters/03-plan-by-risk/tests:chapters/04-boundary/code:chapters/04-boundary/tests:chapters/05-contract/code:chapters/05-contract/tests:chapters/06-tools/code:chapters/06-tools/tests:chapters/07-state-machine/code:chapters/07-state-machine/tests:chapters/08-model-input/code:chapters/08-model-input/tests:chapters/09-model-output/code:chapters/09-model-output/tests:chapters/10-policy/code:chapters/10-policy/tests:chapters/11-knowledge/code:chapters/11-knowledge/tests:chapters/12-timeouts/code:chapters/12-timeouts/tests:chapters/13-concurrency/code:chapters/13-concurrency/tests:chapters/14-degradation/code:chapters/14-degradation/tests:chapters/15-memory/code:chapters/15-memory/tests:chapters/16-tests-by-system/code:chapters/16-tests-by-system/tests:chapters/17-real-product/code:chapters/17-real-product/tests:chapters/18-evaluation/code:chapters/18-evaluation/tests:chapters/19-coding-agents/code:chapters/19-coding-agents/tests:chapters/20-review/code:chapters/20-review/tests:chapters/21-real-model/code:chapters/21-real-model/tests:chapters/22-pipeline/code:chapters/22-pipeline/tests:chapters/23-agents-in-ci/code:chapters/23-agents-in-ci/tests:chapters/24-approval/code:chapters/24-approval/tests:chapters/25-attacks/code:chapters/25-attacks/tests:chapters/26-limits-of-rules/code:chapters/26-limits-of-rules/tests:chapters/27-cost/code:chapters/27-cost/tests:chapters/28-second-integration/code:chapters/28-second-integration/tests:chapters/29-change/code:chapters/29-change/tests:chapters/30-handover/code:chapters/30-handover/tests:assembly/code:assembly/tests"
+explicit_package_bases = true

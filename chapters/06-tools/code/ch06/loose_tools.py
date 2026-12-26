@@ -1,0 +1,26 @@
+"""The first set: functions that were already there, offered as tools."""
+
+from __future__ import annotations
+
+from ch06.articles import TOPICS, find
+
+NOTES: list[str] = []
+
+
+# region: tools
+def search(customer: str, words: str) -> str:
+    """Searches the articles of a customer."""
+    return "\n".join(find(customer, words))
+
+
+def write_note(topic: str, text: str) -> str:
+    """Writes an internal note."""
+    if topic not in TOPICS:
+        return "ERROR: invalid topic"
+    NOTES.append(f"[{topic}] {text}")
+    return "OK"
+
+
+# endregion: tools
+
+TOOLS = {"search": search, "write_note": write_note}
