@@ -60,8 +60,9 @@ def test_both_searches_find_the_same_version_in_ordinary_text(search: Search) ->
     assert search("I use version 3.2 on a laptop.", Steps()) == 14
 
 
-def test_a_number_with_two_digits_is_found_at_its_start() -> None:
-    assert find_second("version 10.2", Steps()) == 8
+@pytest.mark.parametrize("text", ["version 10.2", "version 2024.1"])
+def test_a_long_number_is_found_at_its_start(text: str) -> None:
+    assert find_second(text, Steps()) == 8
 
 
 def test_a_number_behind_the_bound_is_not_found() -> None:

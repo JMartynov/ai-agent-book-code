@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 WORD = "version"
 BOUND = 64
-NUMBER = re.compile(r"(?<!\d)\d{1,3}\.\d")  # bounded, so it cannot get slow
+NUMBER = re.compile(r"(?<!\d)\d{1,4}\.\d")  # bounded, so it cannot get slow
 
 
 class Steps:
