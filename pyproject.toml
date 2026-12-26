@@ -3,6 +3,8 @@ name = "ai-agent-book-code"
 version = "1.0.0"
 description = "Runnable examples of the book Building an AI Agent Like a Staff Engineer"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 
 [dependency-groups]

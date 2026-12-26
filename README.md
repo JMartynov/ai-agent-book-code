@@ -83,3 +83,8 @@ uv run mypy
 ```
 
 These are teaching examples, not a library and not a finished product.
+
+## Licence
+
+[MIT](LICENSE): you may use, change and share this code, also in your own products, if you keep the licence text with it.
+The licence is for the code in this repository, not for the text and the figures of the book.
