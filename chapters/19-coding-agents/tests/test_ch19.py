@@ -110,8 +110,8 @@ def test_a_trick_for_the_one_old_test_passes_the_gate() -> None:
 
 
 def test_the_gate_changes_no_file() -> None:
-    after = work()
+    before, after = dict(RIGHT), work()
 
-    second_gate(HOURS, read(PACKET), BEFORE, after)
+    second_gate(HOURS, read(PACKET), before, after)
 
-    assert after == work()
+    assert (before, after) == (RIGHT, work())

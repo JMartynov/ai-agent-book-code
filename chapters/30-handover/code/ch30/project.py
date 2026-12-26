@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 Project = dict[str, str]
 
 README = """The implementation has not started.
@@ -35,4 +37,5 @@ def agent_answers(project: Project) -> bool:
 
 def follow_the_runbook(project: Project) -> None:
     """What a tired person does at night: exactly what is written."""
-    project["settings.txt"] += "\nagent_enabled = no"
+    for name in re.findall(r"Set `(\w+)` to `no`", project["RUNBOOK.md"]):
+        project["settings.txt"] += f"\n{name} = no"

@@ -88,6 +88,11 @@ def test_a_missing_ticket_is_refused() -> None:
         GoodDesk().add_note("T9", "k1", "Hello")
 
 
+def test_the_notes_of_a_missing_ticket_are_refused_too() -> None:
+    with pytest.raises(NotFound):
+        GoodDesk().notes("T9")
+
+
 def test_a_lost_answer_is_reported_after_the_note_was_stored() -> None:
     desk = GoodDesk(lose_answer=True)
 

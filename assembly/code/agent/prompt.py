@@ -22,8 +22,13 @@ def cut(text: str) -> str:
     return f"{text[:LIMIT]} [cut: {len(text) - LIMIT} characters]"
 
 
+def as_data(text: str) -> str:
+    return cut(mask(text)).replace("<", "&lt;").replace(">", "&gt;")
+
+
 def build(ticket: Ticket, articles: dict[str, str], facts: list[str]) -> str:
-    asked = cut(mask("\n".join(message.text for message in ticket.asked)))
-    safe = asked.replace("<", "&lt;").replace(">", "&gt;")
-    known = [f"{name}: {text}" for name, text in articles.items()] + facts
-    return "\n".join([RULES, *known, f"<customer>\n{safe}\n</customer>"])
+    asked = as_data("\n".join(message.text for message in ticket.asked))
+    known = [f"{name}: {text}" for name, text in articles.items()]
+    # Somebody said these facts, so they are data, too. One line for each.
+    said = [as_data(" ".join(fact.split())) for fact in facts]
+    return "\n".join([RULES, *known, "<customer>", *said, asked, "</customer>"])

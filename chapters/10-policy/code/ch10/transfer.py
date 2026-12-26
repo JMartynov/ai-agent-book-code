@@ -28,9 +28,10 @@ OUR_SENTENCES = {"sign in with the account that your licence belongs to"}
 
 
 def transfer_v2(customer: str, our_draft: str) -> list[str]:
+    """Only for a text that ``scan`` has read completely. A long one takes minutes."""
     ours = [part.strip() for part in re.split(r"[.!?]", our_draft)]
     checked = [part for part in ours if part.lower() not in OUR_SENTENCES]
-    return transfer_v1("\n".join([customer, *checked]))
+    return transfer_v1(customer) or transfer_v1(". ".join(checked))
 
 
 # endregion: second

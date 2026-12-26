@@ -10,8 +10,12 @@ from ch27.service import FakeService
 
 
 class BrokenService(FakeService):
+    def __init__(self, error: Exception) -> None:
+        super().__init__()
+        self.error = error
+
     def call(self) -> int | None:
-        raise ConnectionError("no answer")
+        raise self.error
 
 
 def test_the_first_version_calls_the_service_after_its_stop(
@@ -67,12 +71,13 @@ def test_an_unknown_cost_is_charged_as_the_worst_case() -> None:
 def test_a_paused_run_continues_without_repeating_finished_tasks() -> None:
     tasks = {"letters": 3, "report": 2}
     service = FakeService()
-    progress = Progress(identity(tasks, "model-a"), done=["letters"])
+    progress = Progress(identity(tasks, "model-a"))
+    first = careful_run.run(tasks, "model-a", service, [Budget(8)], progress)
 
-    result = careful_run.run(tasks, "model-a", service, [Budget(10)], progress)
+    second = careful_run.run(tasks, "model-a", service, [Budget(10)], progress)
 
-    assert result == "finished"
-    assert service.calls == 2
+    assert (first, second) == ("paused in report", "finished")
+    assert service.calls == 5
 
 
 def test_a_run_with_another_model_is_not_the_paused_run() -> None:
@@ -89,11 +94,14 @@ def test_a_run_with_other_tasks_is_not_the_paused_run() -> None:
         careful_run.run({"letters": 4}, "model-a", FakeService(), [Budget(9)], progress)
 
 
-def test_a_broken_connection_is_charged_as_the_worst_case() -> None:
+@pytest.mark.parametrize("error", [ConnectionError(), TimeoutError()])
+def test_a_call_without_an_answer_is_charged_as_the_worst_case(
+    error: Exception,
+) -> None:
     budget = Budget(3)
     progress = Progress(identity({"letters": 1}, "model-a"))
 
-    careful_run.run({"letters": 1}, "model-a", BrokenService(), [budget], progress)
+    careful_run.run({"letters": 1}, "model-a", BrokenService(error), [budget], progress)
 
     assert budget == Budget(3, spent=3, reserved=0)
 

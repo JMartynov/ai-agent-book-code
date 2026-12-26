@@ -14,8 +14,8 @@ COMMON = frozenset("a an and can do for how i in is it my on the there to".split
 
 # region: query
 def query_words(text: str) -> list[str]:
-    _, _, problem = text.partition("What happened:")
-    words = re.findall(r"\w+", (problem or text).lower())
+    _, label, problem = text.partition("What happened:")
+    words = re.findall(r"\w+", (problem if label else text).lower())
     useful = [word for word in words if word not in COMMON]
     return useful[:MAX_WORDS]
 

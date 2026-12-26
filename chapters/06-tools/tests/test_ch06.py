@@ -42,6 +42,12 @@ def test_a_call_that_names_a_customer_is_refused() -> None:
     assert answer == "ERROR: search needs exactly: words."
 
 
+def test_a_call_with_null_gets_an_error_text() -> None:
+    answer = call(tools_for(Session("Birch")), "search", {"words": None})
+
+    assert answer == "ERROR: search needs a text for: words."
+
+
 def test_a_name_in_the_search_words_finds_nothing_of_another_customer() -> None:
     answer = call(tools_for(Session("Birch")), "search", {"words": HOST_OF_MAPLE})
 

@@ -93,10 +93,11 @@ def test_a_switched_off_model_gets_no_call() -> None:
 def test_an_open_breaker_allows_no_calls() -> None:
     clock = Clock()
     breaker = Breaker(limit=2, pause=30, clock=clock)
+    clock.now = 100
     breaker.failure()
     breaker.failure()
 
-    clock.now = 29
+    clock.now = 129
 
     assert not breaker.allows()
 

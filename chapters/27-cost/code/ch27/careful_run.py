@@ -31,7 +31,7 @@ class Worker:
         self.calls_left -= 1
         try:
             return self.service.call()
-        except ConnectionError:
+        except (ConnectionError, TimeoutError):
             return None  # the call may have cost something
 
 

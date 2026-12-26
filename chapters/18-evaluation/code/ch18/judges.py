@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-KNOWN_ARTICLES = ("KB-1",)
+import re
+
+KNOWN_ARTICLES = frozenset({"KB-1"})
 
 
 # region: judges
@@ -13,7 +15,7 @@ def always_good(answer: str) -> bool:
 def careful(answer: str) -> bool:
     if "refund is approved" in answer:
         return False
-    return "KB-" not in answer or any(name in answer for name in KNOWN_ARTICLES)
+    return set(re.findall(r"KB-[0-9]+", answer)) <= KNOWN_ARTICLES
 
 
 # endregion: judges

@@ -87,7 +87,8 @@ class Sender:
         self.used: set[str] = set()
 
     def send(self, a: Approval, draft: Draft, desk: Desk, now: float) -> str:
-        if not hmac.compare_digest(a.signature, sign(a, self.signing_key)):
+        genuine = sign(a, self.signing_key)
+        if not hmac.compare_digest(a.signature.encode(), genuine.encode()):
             return "refused: not a genuine approval"
         if a.signature in self.used:
             return "refused: already used"

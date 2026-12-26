@@ -13,6 +13,8 @@ def is_message(entry: Entry) -> bool:
 
 def to_answer(read: Read, done: set[str]) -> Entry | None:
     messages = [entry for entry in read if is_message(entry)]
+    if not messages:
+        return None
     newest = messages[-1]
     answered = {entry.answers for entry in read if entry.kind == "agent"}
     if newest.kind != "customer" or newest.id in answered:

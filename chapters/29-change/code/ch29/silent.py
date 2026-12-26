@@ -17,7 +17,7 @@ class Desk:
 @dataclass
 class Runner:
     agent: Agent
-    ledger: set[int]  # tickets that are already answered
+    ledger: set[int]  # tickets that it has already taken
 
     def handle(self, ticket: Ticket) -> Answer | None:
         if ticket.number in self.ledger:

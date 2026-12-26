@@ -113,6 +113,10 @@ def test_two_valid_articles_that_disagree_are_reported() -> None:
     assert search_v2.disagree(found) == {"refund period": {"14 days", "30 days"}}
 
 
+def test_a_form_without_a_description_finds_nothing() -> None:
+    assert search_v2.query_words("Name: Ada\nWhat happened:") == []
+
+
 def test_other_words_for_the_same_problem_are_missed() -> None:
     assert search_v2.search(build(ARTICLES), "I cannot sign in", "support", TODAY) == []
 

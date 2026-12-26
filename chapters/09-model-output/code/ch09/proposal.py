@@ -37,7 +37,7 @@ def check_lists(given: dict[str, str], article_ids: set[str]) -> None:
 def parse(answer: str, article_ids: set[str]) -> Draft:
     try:
         given = json.loads(answer)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # broken, a huge number, or too deep
         raise RefusedAnswer("not JSON") from None
     if not isinstance(given, dict):
         raise RefusedAnswer("not an object")

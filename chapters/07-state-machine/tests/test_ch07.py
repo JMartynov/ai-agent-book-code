@@ -63,6 +63,15 @@ def test_a_model_cannot_skip_the_policy() -> None:
     assert people == [f"{REFUND} (money)"]
 
 
+def test_the_policy_also_sees_a_refund_in_capital_letters() -> None:
+    notes: list[str] = []
+    people: list[str] = []
+
+    run("REFUND NOW", HastyModel(), working_search, notes, people)
+
+    assert notes == []
+
+
 def test_a_question_about_permission_is_not_a_draft() -> None:
     notes: list[str] = []
 

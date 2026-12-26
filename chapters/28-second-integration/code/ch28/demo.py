@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import io
+import sys
+
 from .checks import problems
 from .contract import Desk
 from .core import add_note, careful_add_note
@@ -17,6 +20,8 @@ def after_a_look(desk: Desk) -> str:
 
 
 def main() -> None:
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows, when written to a file
     print("A colleague only opens the ticket, then the core writes")
     print(f"  first helpdesk:  {after_a_look(FirstDesk())}")
     print(f"  second helpdesk: {after_a_look(SecondDesk())}")

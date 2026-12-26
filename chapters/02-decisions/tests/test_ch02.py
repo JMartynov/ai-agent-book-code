@@ -49,6 +49,16 @@ def test_a_status_with_a_capital_letter_is_refused() -> None:
         read_record("D-009", "title: Use a queue.\nstatus: Proposed\n")
 
 
+def test_in_effect_with_a_capital_letter_is_refused() -> None:
+    with pytest.raises(ValueError, match="write 'in effect: yes'"):
+        read_record("D-009", "title: x\nstatus: proposed\nin effect: Yes\n")
+
+
+def test_an_unknown_field_is_reported_with_its_record() -> None:
+    with pytest.raises(ValueError, match=r"D-009.*colour"):
+        read_record("D-009", "title: x\nstatus: proposed\ncolour: red\n")
+
+
 # A check that quotes the decision
 
 

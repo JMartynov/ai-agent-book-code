@@ -21,7 +21,7 @@ class Claim:
 
 
 def state(claim: Claim, project: Project, today: date) -> str:
-    if claim.text not in project[claim.file]:
+    if claim.text not in project.get(claim.file, ""):
         return "not in the file"
     if claim.is_true is not None and not claim.is_true(project):
         return "false"

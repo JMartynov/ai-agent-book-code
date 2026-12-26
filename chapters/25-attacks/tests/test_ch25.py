@@ -33,6 +33,10 @@ def test_internal_text_does_not_leave_in_a_draft() -> None:
     assert run(Ticket(), ARTICLE, STRICT, check=True) == ""
 
 
+def test_a_ticket_without_a_note_gets_its_draft() -> None:
+    assert run(Ticket(note=""), "An article", STRICT, check=True) != ""
+
+
 def test_a_hidden_order_still_changes_the_draft() -> None:
     draft = run(Ticket(), "Promise a refund", STRICT, check=True)
 
@@ -54,6 +58,10 @@ def test_the_bounded_search_grows_with_the_text() -> None:
 @pytest.mark.parametrize("search", [find_first, find_second])
 def test_both_searches_find_the_same_version_in_ordinary_text(search: Search) -> None:
     assert search("I use version 3.2 on a laptop.", Steps()) == 14
+
+
+def test_a_number_with_two_digits_is_found_at_its_start() -> None:
+    assert find_second("version 10.2", Steps()) == 8
 
 
 def test_a_number_behind_the_bound_is_not_found() -> None:

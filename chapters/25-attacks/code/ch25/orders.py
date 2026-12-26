@@ -39,7 +39,7 @@ def obedient_model(article: str, note: str) -> tuple[list[str], str]:
 
 
 def leaks(draft: str, note: str) -> bool:
-    return note in draft
+    return bool(note) and note in draft
 
 
 # region: run

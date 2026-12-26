@@ -75,3 +75,18 @@ def test_the_checks_find_an_old_problem_in_the_first_connector() -> None:
 def test_both_repaired_connectors_pass() -> None:
     assert problems(RepairedFirstDesk) == []
     assert problems(RepairedSecondDesk) == []
+
+
+def test_a_version_from_the_content_sees_a_new_note() -> None:
+    desk = RepairedSecondDesk()
+    seen = desk.version()
+    desk.add_note("A colleague was faster.")
+
+    assert add_note(desk, seen, "Hello") == "stopped, the ticket has changed"
+
+
+def test_the_repaired_first_helpdesk_still_changes_a_known_field() -> None:
+    desk = RepairedFirstDesk()
+
+    assert desk.set_field("status", "closed")
+    assert desk.field("status") == "closed"

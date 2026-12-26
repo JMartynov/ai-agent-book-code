@@ -56,6 +56,10 @@ def test_the_definition_gives_an_internal_note_no_answer() -> None:
     assert play(defined.to_answer, INTERNAL_NOTE) == [1]
 
 
+def test_a_ticket_without_a_message_needs_no_answer() -> None:
+    assert defined.to_answer((CHECKED,), set()) is None
+
+
 def test_an_internal_note_does_not_hide_a_reply() -> None:
     assert play(defined.to_answer, HIDDEN_REPLY) == [1, 2]
 

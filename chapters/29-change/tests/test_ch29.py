@@ -130,6 +130,12 @@ def test_too_many_wrong_answers_mean_go_back() -> None:
     assert verdict(answers) == "go back: wrong"
 
 
+def test_more_failures_than_allowed_end_the_trial() -> None:
+    answers = [Answer(1, "right")] * 197 + [Answer(1, "failed")] * 3
+
+    assert verdict(answers) == "go back: failed"
+
+
 def test_a_waiting_approval_ends_with_its_version() -> None:
     approvals = {"draft 1": "old", "draft 2": "new"}
 

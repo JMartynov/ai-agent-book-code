@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 
 class ModelDown(Exception):
-    pass
+    """A real client must turn its own errors, such as a timeout, into this one."""
 
 
 class Model:

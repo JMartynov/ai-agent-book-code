@@ -51,6 +51,12 @@ def test_a_request_next_to_a_harmless_sentence_is_found() -> None:
     assert transfer_v2("", f"{SUPPORT} {MOVE}") == ["licence transfer"]
 
 
+def test_a_full_stop_inside_our_draft_does_not_hide_a_request() -> None:
+    draft = "We will move your version 2.0 licence to Anna."
+
+    assert transfer_v2("", draft) == ["licence transfer"]
+
+
 def test_accepted_miss_a_request_without_the_words_after_our_sentence() -> None:
     draft = f"{SUPPORT} Anna is the new holder."
 

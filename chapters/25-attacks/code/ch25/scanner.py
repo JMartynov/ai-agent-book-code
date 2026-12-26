@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 WORD = "version"
 BOUND = 64
+NUMBER = re.compile(r"(?<!\d)\d{1,3}\.\d")  # bounded, so it cannot get slow
 
 
 class Steps:
@@ -21,7 +23,7 @@ def _starts(text: str) -> Iterator[int]:
 
 
 def _number_at(text: str, at: int) -> bool:
-    return text[at : at + 1].isdigit() and text[at + 1 : at + 2] == "."
+    return NUMBER.match(text, at) is not None
 
 
 # region: scan

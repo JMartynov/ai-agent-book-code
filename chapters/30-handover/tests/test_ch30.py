@@ -30,12 +30,32 @@ def test_the_file_check_finds_a_missing_runbook() -> None:
     assert missing(project) == ["RUNBOOK.md"]
 
 
+def test_a_required_file_is_missed_when_no_text_names_it() -> None:
+    assert missing({}) == ["DECISIONS.md", "README.md", "RUNBOOK.md"]
+
+
+def test_a_file_that_a_text_names_is_missed() -> None:
+    project = new_project()
+    project["README.md"] += " Read also SETUP.md."
+
+    assert missing(project) == ["SETUP.md"]
+
+
 def test_the_old_runbook_does_not_stop_the_agent() -> None:
     project = new_project()
 
     follow_the_runbook(project)
 
     assert agent_answers(project)
+
+
+def test_a_corrected_runbook_stops_the_agent() -> None:
+    project = new_project()
+    project["RUNBOOK.md"] = "Set `ai_enabled` to `no` in `settings.txt`."
+
+    follow_the_runbook(project)
+
+    assert not agent_answers(project)
 
 
 def test_a_renamed_switch_makes_the_runbook_false() -> None:
@@ -87,6 +107,12 @@ def test_a_sentence_that_was_deleted_is_reported() -> None:
     claim = Claim("within two hours", "DECISIONS.md", "Ana", SOON)
 
     assert state(claim, new_project(), DAY) == "not in the file"
+
+
+def test_a_sentence_in_a_file_that_was_deleted_is_reported() -> None:
+    claim = Claim("within one hour", "DECISIONS.md", "Ana", SOON)
+
+    assert state(claim, {}, DAY) == "not in the file"
 
 
 def test_a_connector_in_the_core_is_found() -> None:

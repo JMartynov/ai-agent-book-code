@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 
@@ -22,7 +23,7 @@ ARTICLES = (
 
 
 def search(org: str, asked: str) -> dict[str, str]:
-    words = set(asked.lower().replace(".", " ").split())
+    words = set(re.findall(r"\w+", asked.lower()))
     return {
         article.name: article.text
         for article in ARTICLES

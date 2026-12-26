@@ -49,7 +49,8 @@ def keep(messages: list[Message]) -> str:
         for m in messages
         if m is messages[-1] or any(cue in m.text.lower() for cue in CUES)
     ]
-    lines = [f"[{m.number}, {m.writer}] {m.text}" for m in chosen]
+    # On one line, so that a customer cannot add a line of a colleague.
+    lines = [f"[{m.number}, {m.writer}] {' '.join(m.text.split())}" for m in chosen]
     return "\n".join([*lines, f"({len(messages) - len(chosen)} messages left out)"])
 
 

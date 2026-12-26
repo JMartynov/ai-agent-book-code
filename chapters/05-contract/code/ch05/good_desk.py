@@ -23,4 +23,6 @@ class GoodDesk:
     # endregion: add
 
     def notes(self, ticket: str) -> dict[str, list[str]]:
+        if ticket not in self._stored:
+            raise NotFound(ticket)
         return self._stored[ticket]

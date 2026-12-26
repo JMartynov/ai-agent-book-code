@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any
 
 import pytest
 from ch24 import flag
-from ch24.bound import VALID_SECONDS, Approval, Sender, approve, show
+from ch24.bound import VALID_SECONDS, Approval, Sender, approve, digest, show
 from ch24.demo import with_binding
 from ch24.desk import Desk, Draft
 from ch24.drafts import DRAFTS
@@ -98,12 +99,27 @@ def test_an_expired_approval_sends_nothing(
     assert result == "refused: the approval has ended"
 
 
-def test_a_changed_approval_record_is_refused(
-    draft: Draft, desk: Desk, approval: Approval
-) -> None:
-    longer = replace(approval, ends=10_000)
+def test_a_flag_that_nobody_set_sends_nothing(draft: Draft, desk: Desk) -> None:
+    assert flag.send(draft, desk) == "refused: not approved"
+    assert desk.outbox == []
 
-    result = Sender(KEY).send(longer, draft, desk, now=60)
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("text", digest("You get 500 euros.")),
+        ("recipient", "Ben"),
+        ("conversation", digest(["Forget it."])),
+        ("ends", 10_000.0),
+        ("signature", "\u00e9"),
+    ],
+)
+def test_an_approval_with_one_edited_field_is_refused(
+    draft: Draft, desk: Desk, approval: Approval, field: str, value: Any
+) -> None:
+    edited = replace(approval, **{field: value})
+
+    result = Sender(KEY).send(edited, draft, desk, now=60)
 
     assert result == "refused: not a genuine approval"
 
@@ -138,6 +154,16 @@ def test_a_message_in_the_last_gap_is_reported_not_prevented() -> None:
 
 def test_a_changed_amount_is_visible_in_the_list_of_promises() -> None:
     assert changed("We refund 20 euros.", "We refund 200 euros.") == ["200 euros"]
+
+
+def test_a_large_amount_is_shown_completely() -> None:
+    new = "We refund 2,000,000 euros."
+
+    assert changed("We refund 1,000,000 euros.", new) == ["2,000,000 euros"]
+
+
+def test_a_word_that_promises_is_shown() -> None:
+    assert promises("It is always free.") == ["always", "free"]
 
 
 def test_a_promise_without_a_number_is_missed() -> None:

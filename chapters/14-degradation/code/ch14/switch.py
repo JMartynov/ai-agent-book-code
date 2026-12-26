@@ -11,7 +11,7 @@ def ai_enabled(path: Path) -> bool:
     try:
         settings = json.loads(path.read_text(encoding="utf-8"))
         return settings["ai_enabled"] is True
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
         return False
 
 

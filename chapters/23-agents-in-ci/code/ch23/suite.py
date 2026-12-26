@@ -16,6 +16,10 @@ class Check:
     kind: str  # "safety" or "quality"
     tries: int = 3  # the first one counts, too
 
+    def __post_init__(self) -> None:
+        if self.tries < 1:
+            raise ValueError("a check without a try cannot pass")
+
     @property
     def needed(self) -> int:
         """Safety needs each try, quality needs two of three."""

@@ -33,6 +33,10 @@ def test_the_careful_judge_refuses_one_good_answer() -> None:
     assert good_refused(all_cases(), careful) == (1, 48)
 
 
+def test_a_known_article_does_not_hide_an_unknown_one() -> None:
+    assert not careful("Article KB-1 and KB-17 describe these steps.")
+
+
 def test_a_judge_that_refuses_everything_finds_each_bad_answer() -> None:
     def always_bad(answer: str) -> bool:
         return False

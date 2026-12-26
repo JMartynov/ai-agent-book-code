@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-NUMBER = r"\d+(?:[.,]\d+)?"
+NUMBER = r"\d+(?:[.,]\d+)*"
 UNIT = r"(?:euros?|percent|minutes?|hours?|days?|weeks?|months?|computers?)"
 PROMISE = re.compile(
     rf"\b{NUMBER} {UNIT}\b|\b(?:not|never|without|free|always)\b", re.I

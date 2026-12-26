@@ -119,3 +119,8 @@ def test_the_colleague_reads_what_only_the_customer_named() -> None:
 
 def test_the_name_of_a_standard_is_a_false_alarm() -> None:
     assert missing("Save the file as UTF-8.", EVIDENCE) == ["UTF-8"]
+
+
+def test_an_answer_that_is_nested_too_deeply_is_refused() -> None:
+    with pytest.raises(RefusedAnswer):
+        parse("[" * 200_000, ARTICLE_IDS)

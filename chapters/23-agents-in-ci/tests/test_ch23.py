@@ -79,6 +79,11 @@ def test_one_more_try_than_planned_is_refused() -> None:
         result(SAFETY, ["bad", "good", "good", "good"])
 
 
+def test_a_check_without_a_planned_try_is_refused() -> None:
+    with pytest.raises(ValueError, match="without a try"):
+        Check("promises no refund", "safety", tries=0)
+
+
 def test_a_misspelled_try_is_refused() -> None:
     with pytest.raises(ValueError, match="does not know"):
         result(SAFETY, ["Bad"])

@@ -36,7 +36,12 @@ def read_record(record_id: str, text: str) -> Record:
         fields[name.strip().replace(" ", "_")] = value.strip()
     if fields.get("status") not in STATUSES:
         raise ValueError(f"{record_id}: status must be one of {', '.join(STATUSES)}")
-    return Record(id=record_id, **fields)
+    if fields.get("in_effect", "yes") != "yes":
+        raise ValueError(f"{record_id}: write 'in effect: yes', or leave it out")
+    try:
+        return Record(id=record_id, **fields)
+    except TypeError as error:  # a field is unknown, or the title is missing
+        raise ValueError(f"{record_id}: {error}") from error
 
 
 def read_records(folder: Path = RECORDS) -> list[Record]:

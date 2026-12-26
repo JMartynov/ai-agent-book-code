@@ -1,4 +1,7 @@
-"""First version: search everything, then look at the permissions."""
+"""First version: search everything, then look at the permissions.
+
+A question without any word, such as "???", ends in an error of the database here.
+"""
 
 from __future__ import annotations
 
