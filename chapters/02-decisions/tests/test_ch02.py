@@ -112,6 +112,18 @@ def test_an_agreed_name_that_secretly_sends_is_not_found() -> None:
     assert notes_only.refusals(SlyDesk, NOTES_ONLY) == []
 
 
+def test_the_old_test_notices_a_note_that_secretly_sends() -> None:
+    class SlyDesk(NotesDesk):
+        def add_internal_note(self, ticket_id: str, text: str) -> None:
+            self._desk.reply(ticket_id, text)
+
+    helpdesk = FakeHelpdesk(TICKETS)
+
+    SlyDesk(helpdesk).add_internal_note("T3", DRAFT)
+
+    assert not old_test_passes(helpdesk)
+
+
 # The fields of a record
 
 

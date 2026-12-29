@@ -9,7 +9,7 @@ from __future__ import annotations
 from ch02.records import Record
 
 # region: refusals
-#: Whoever changes this list changes decision D-003.
+#: A new name in this list needs the yes of the owner of D-003.
 AGREED = {"get", "add_internal_note"}
 
 
