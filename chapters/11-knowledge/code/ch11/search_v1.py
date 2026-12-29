@@ -1,4 +1,4 @@
-"""First version: search everything, then look at the permissions.
+"""First version: search everything, then remove what is not allowed.
 
 A question without any word, such as "???", ends in an error of the database here.
 """
@@ -33,8 +33,12 @@ LIMIT 3
 """
 
 
+def best_three(db: sqlite3.Connection, text: str) -> list[tuple[str, str, str]]:
+    return db.execute(SEARCH, [match(query_words(text))]).fetchall()
+
+
 def search(db: sqlite3.Connection, text: str, team: str) -> list[str]:
-    best = db.execute(SEARCH, [match(query_words(text))]).fetchall()
+    best = best_three(db, text)
     return [id for id, owner, status in best if owner == team and status == "approved"]
 
 

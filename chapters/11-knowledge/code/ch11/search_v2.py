@@ -12,19 +12,8 @@ from ch11.search_v1 import MAX_WORDS, match
 COMMON = frozenset("a an and can do for how i in is it my on the there to".split())
 
 
-# region: query
-def query_words(text: str) -> list[str]:
-    _, label, problem = text.partition("What happened:")
-    words = re.findall(r"\w+", (problem if label else text).lower())
-    useful = [word for word in words if word not in COMMON]
-    return useful[:MAX_WORDS]
-
-
-# endregion: query
-
-
-# region: search
-SEARCH = """
+# region: find
+FIND = """
 SELECT a.id
 FROM words JOIN articles a ON a.rowid = words.rowid
 WHERE words MATCH :words
@@ -37,15 +26,29 @@ LIMIT 3
 """
 
 
-def search(db: sqlite3.Connection, text: str, team: str, today: str) -> list[str]:
-    words = query_words(text)
+def find(db: sqlite3.Connection, words: list[str], team: str, today: str) -> list[str]:
     if not words:
         return []
     given = {"words": match(words), "team": team, "today": today}
-    return [id for (id,) in db.execute(SEARCH, given)]
+    return [id for (id,) in db.execute(FIND, given)]
 
 
-# endregion: search
+# endregion: find
+
+
+# region: query
+def query_words(text: str) -> list[str]:
+    _, label, problem = text.partition("What happened:")
+    words = re.findall(r"\w+", (problem if label else text).lower())
+    useful = [word for word in words if word not in COMMON]
+    return useful[:MAX_WORDS]
+
+
+# endregion: query
+
+
+def search(db: sqlite3.Connection, text: str, team: str, today: str) -> list[str]:
+    return find(db, query_words(text), team, today)
 
 
 # region: disagree

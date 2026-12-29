@@ -1,4 +1,4 @@
-"""Made-up articles and questions."""
+"""Made-up articles of two teams, and questions."""
 
 from __future__ import annotations
 
@@ -19,58 +19,75 @@ class Article:
 
 ARTICLES = [
     Article(
-        "S1",
-        "support",
-        "Export ends early",
-        "The export stops halfway when the "
-        "disk is full. Free some space and start again.",
+        "KB-12",
+        "Mara",
+        "Error ERR-404",
+        "Restart the export after ERR-404. This is safe and keeps your data.",
     ),
     Article(
-        "S2",
-        "support",
+        "KB-41",
+        "Mara",
+        "Export ends early",
+        "The export stops halfway when the disk is full. "
+        "Free some space and start again.",
+    ),
+    Article(
+        "KB-15",
+        "Mara",
         "Login fails after an update",
         "Delete the saved login and enter it again.",
     ),
     Article(
-        "S3",
-        "support",
+        "KB-21",
+        "Mara",
         "Refund period",
         "You can ask for a refund for 14 days.",
         fact=("refund period", "14 days"),
     ),
     Article(
-        "S4",
-        "support",
+        "KB-22",
+        "Mara",
         "Money back",
         "The refund period is 30 days.",
         fact=("refund period", "30 days"),
     ),
     Article(
-        "S5",
-        "support",
+        "KB-35",
+        "Mara",
         "Reset your password",
         "To reset your password, write to us. We reset the password for you.",
-        replaced_by="S6",
+        replaced_by="KB-38",
     ),
-    Article("S6", "support", "New password", "Reset it yourself on the login page."),
+    Article("KB-38", "Mara", "New password", "Reset it yourself on the login page."),
     Article(
-        "S7",
-        "support",
+        "KB-19",
+        "Mara",
         "Export to a printer",
         "The export to a printer is in the File menu.",
         valid_to="2025-06-30",
     ),
     Article(
-        "S8",
-        "support",
+        "KB-44",
+        "Mara",
         "Export on a tablet",
         "Perhaps the export works there.",
         status="draft",
     ),
-    Article("B1", "billing", "Export stops", "The export stops halfway: invoice list."),
-    Article("B2", "billing", "Export stops halfway", "Export stops: tax report."),
-    Article("B3", "billing", "Export stops", "Export stops halfway: price list."),
+    Article(
+        "KB-51",
+        "Ines",
+        "Export stops halfway",
+        "The export stops while a report is open.",
+    ),
+    Article(
+        "KB-52", "Ines", "Export stops", "Export stops halfway: sign out and in again."
+    ),
+    Article(
+        "KB-53", "Ines", "Export stops early", "It stops halfway when the trial ends."
+    ),
 ]
+
+PLAIN = "The export stops halfway"
 
 FORM = """Support request 4711
 Name: Ada Example
@@ -81,9 +98,9 @@ What happened: The export stops halfway"""
 
 # Each question with the article that a colleague would choose.
 QUESTIONS: list[tuple[str, str | None]] = [
-    (FORM, "S1"),
-    ("The export stops halfway", "S1"),
-    ("How do I reset my password?", "S6"),
+    (PLAIN, "KB-41"),
+    (FORM, "KB-41"),
+    ("How do I reset my password?", "KB-38"),
     ("Is there an app for phones?", None),
-    ("I cannot sign in", "S2"),
+    ("I cannot sign in", "KB-15"),
 ]
