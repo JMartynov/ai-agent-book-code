@@ -1,10 +1,10 @@
-"""Finds the connector that the settings name."""
+"""Finds the connector that the settings name. Not shown in the chapter."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
-from ch04.desks import Desk
+from ch04.interface import Desk
 
 Settings = Mapping[str, object]
 

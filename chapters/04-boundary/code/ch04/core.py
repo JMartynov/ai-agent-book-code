@@ -1,16 +1,22 @@
-"""The second core. It knows no helpdesk, and asks one question."""
+"""The second core. It asks what the helpdesk can do."""
 
 from __future__ import annotations
 
-from ch04.desks import Desk
+from ch04.interface import Desk
+from ch04.places import Place, TeamList
 
 
-# region: warn
-def warn(desk: Desk, ticket: str, text: str) -> str:
-    if not desk.capabilities().internal_notes:
-        return "blocked: this helpdesk has no internal notes"
-    desk.write(ticket, text)
-    return "written"
+class NoPlace(Exception):
+    """The team would never see what the agent writes."""
 
 
-# endregion: warn
+# region: place
+def place_for(desk: Desk, team_list: TeamList | None) -> Place:
+    if desk.capabilities().internal_notes:
+        return desk.add_internal_note
+    if team_list is not None:
+        return team_list.add
+    raise NoPlace("This helpdesk has no internal notes, and no list is set.")
+
+
+# endregion: place

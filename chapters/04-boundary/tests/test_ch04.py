@@ -2,42 +2,79 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
-from ch04 import core, named_core
-from ch04.desks import AlphaDesk, BetaDesk, Capabilities, GammaDesk
+from ch04 import after, before, core, named_core
+from ch04.desks import INSTALLED, AlphaDesk, BetaDesk, GammaDesk
+from ch04.guard import names_in
+from ch04.interface import Capabilities
 from ch04.loader import Settings, load
+from ch04.places import TeamList
 
 TEXT = "Be careful."
 
 
-# The first core
+# The core that asks for a name
 
 
-def test_the_named_core_shows_an_internal_note_to_a_customer() -> None:
-    gamma = GammaDesk()
+def test_the_named_core_puts_a_warning_into_the_list_of_another_team() -> None:
+    gamma, ines = GammaDesk(), TeamList("Ines's team")
 
-    result = named_core.warn(gamma, "T1", TEXT)
+    named_core.place_for(gamma, ines)("T7", TEXT)
 
-    assert (result, gamma.customer_reads) == ("written", ["T1: Be careful."])
-
-
-# The second core
+    assert ines.lines == ["T7: Be careful."]
+    assert gamma.helpdesk.colleagues_read == []
 
 
-def test_the_core_writes_nothing_without_internal_notes() -> None:
-    gamma = GammaDesk()
+def test_the_first_run_shows_the_warning_in_the_wrong_list(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    before.main()
 
-    result = core.warn(gamma, "T1", TEXT)
-
-    assert result == "blocked: this helpdesk has no internal notes"
-    assert (gamma.staff_reads, gamma.customer_reads) == ([], [])
+    assert capsys.readouterr().out.endswith("Gamma  the list of Ines's team\n")
 
 
-@pytest.mark.parametrize("desk", [AlphaDesk(), BetaDesk()])
-def test_the_core_writes_a_note_that_only_staff_can_read(desk: AlphaDesk) -> None:
-    core.warn(desk, "T1", TEXT)
+# The core that asks for a capability
 
-    assert (desk.staff_reads, desk.customer_reads) == (["T1: Be careful."], [])
+
+def test_the_second_run_shows_an_internal_note(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    after.main()
+
+    assert capsys.readouterr().out.endswith("Gamma  an internal note\n")
+
+
+@pytest.mark.parametrize("desk", [AlphaDesk(), GammaDesk()])
+def test_an_internal_note_is_read_only_by_colleagues(desk: AlphaDesk) -> None:
+    core.place_for(desk, None)("T7", TEXT)
+
+    assert desk.helpdesk.colleagues_read == ["T7: Be careful."]
+    assert desk.helpdesk.customer_reads == []
+
+
+def test_without_internal_notes_the_text_goes_to_the_list_of_the_team() -> None:
+    beta, ines = BetaDesk(), TeamList("Ines's team")
+
+    core.place_for(beta, ines)("T7", TEXT)
+
+    assert ines.lines == ["T7: Be careful."]
+    assert beta.helpdesk.customer_reads == []
+
+
+def test_a_helpdesk_without_internal_notes_refuses_to_write_one() -> None:
+    beta = BetaDesk()
+
+    with pytest.raises(NotImplementedError):
+        beta.add_internal_note("T7", TEXT)
+
+    assert beta.helpdesk.customer_reads == []
+
+
+def test_without_any_place_for_its_texts_the_core_refuses() -> None:
+    with pytest.raises(core.NoPlace, match="no internal notes, and no list is set"):
+        core.place_for(BetaDesk(), None)
 
 
 class DeltaDesk:
@@ -49,28 +86,64 @@ class DeltaDesk:
     def capabilities(self) -> Capabilities:
         return Capabilities(internal_notes=True)
 
-    def write(self, ticket: str, text: str) -> None:
+    def add_internal_note(self, ticket: str, text: str) -> None:
         self.notes[ticket] = text
 
 
-def test_a_new_desk_needs_no_change_in_the_core() -> None:
+def test_a_new_helpdesk_needs_no_change_in_the_core() -> None:
     delta = DeltaDesk()
 
-    core.warn(delta, "T1", TEXT)
+    core.place_for(delta, None)("T7", TEXT)
 
-    assert delta.notes == {"T1": TEXT}
+    assert delta.notes == {"T7": TEXT}
 
 
-def test_a_desk_that_claims_too_much_is_believed() -> None:
-    class BoastfulDesk(GammaDesk):
+def test_a_connector_that_claims_too_much_is_believed() -> None:
+    class BoastfulDesk(BetaDesk):
         def capabilities(self) -> Capabilities:
             return Capabilities(internal_notes=True)
 
+        def add_internal_note(self, ticket: str, text: str) -> None:
+            self.helpdesk.comment(ticket, text, hidden=False)
+
     desk = BoastfulDesk()
 
-    core.warn(desk, "T1", TEXT)
+    core.place_for(desk, None)("T7", TEXT)
 
-    assert desk.customer_reads == ["T1: Be careful."]
+    assert desk.helpdesk.customer_reads == ["T7: Be careful."]
+
+
+# The guard
+
+
+def test_the_core_names_no_helpdesk() -> None:
+    source = Path(core.__file__).read_text("utf-8")
+
+    problems = names_in(source, list(INSTALLED))
+
+    assert problems == [], "\n".join(problems)
+
+
+def test_the_guard_finds_the_name_in_the_first_core() -> None:
+    source = Path(named_core.__file__).read_text("utf-8")
+
+    first, *_ = names_in(source, ["Alpha"])
+
+    assert 'names a helpdesk: if desk.name == "Alpha":' in first
+
+
+def test_the_guard_reads_comments_too() -> None:
+    assert len(names_in("# only for Beta", ["Beta"])) == 1
+
+
+def test_the_guard_misses_an_assumption_without_a_name() -> None:
+    source = "if ticket.isdigit(): return desk.add_internal_note"
+
+    assert names_in(source, ["Alpha"]) == []
+
+
+def test_the_guard_raises_a_false_alarm_for_a_similar_word() -> None:
+    assert len(names_in("# in the order of the alphabet", ["Alpha"])) == 1
 
 
 # Choosing a connector
