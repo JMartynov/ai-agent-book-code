@@ -1,15 +1,15 @@
-"""The first set: functions that were already there, offered as tools."""
+"""The first set: functions that were already there, offered to the model."""
 
 from __future__ import annotations
 
-from ch06.articles import TOPICS, find
+from ch06.guides import TOPICS, find
 
 NOTES: list[str] = []
 
 
 # region: tools
 def search(customer: str, words: str) -> str:
-    """Searches the articles of a customer."""
+    """Searches the guides of a customer."""
     return "\n".join(find(customer, words))
 
 

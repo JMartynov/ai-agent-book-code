@@ -1,4 +1,4 @@
-"""The one door through which the model calls a tool."""
+"""What the model reads about its tools, and the one door for its calls."""
 
 from __future__ import annotations
 
@@ -8,6 +8,14 @@ from collections.abc import Callable, Mapping
 
 def arguments_of(tool: Callable[..., str]) -> list[str]:
     return list(inspect.signature(tool).parameters)
+
+
+def described(tools: Mapping[str, Callable[..., str]]) -> list[str]:
+    """One line for each tool. A real interface also tells the model the types."""
+    return [
+        f"{name}({', '.join(arguments_of(tool))}): {inspect.getdoc(tool)}"
+        for name, tool in tools.items()
+    ]
 
 
 # region: call
