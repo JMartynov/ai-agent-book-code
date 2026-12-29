@@ -154,5 +154,9 @@ def test_a_known_no_stops_the_plan_before_the_other_answers() -> None:
     assert decide(Evidence(None, None, False), Limits()) == "STOP"
 
 
+def test_without_internal_notes_a_good_rule_does_not_help() -> None:
+    assert decide(Evidence(18, 18, False), Limits()) == "STOP"
+
+
 def test_a_rule_that_answers_most_questions_replaces_the_agent() -> None:
     assert decide(Evidence(16, 18, True), Limits()).startswith("PIVOT: write the rule")
