@@ -3,17 +3,22 @@
 from __future__ import annotations
 
 
-# region: roles
-def role_signals_v1(reported: str) -> list[str]:
-    return [] if reported == "administrator" else ["not an administrator"]
+# region: first
+def role_signals_v1(role: str | None) -> list[str]:
+    """An empty list means: no reason to stop."""
+    return [] if role == "administrator" else ["not an administrator"]
 
 
-def role_signals_v2(reported: str | None, record: str | None) -> list[str]:
+# endregion: first
+
+
+# region: second
+def role_signals_v2(claimed: str | None, record: str | None) -> list[str]:
     if record is None:
         return ["role not known"]
-    if reported is not None and reported != record:
+    if claimed is not None and claimed != record:
         return ["role differs"]
     return role_signals_v1(record)
 
 
-# endregion: roles
+# endregion: second

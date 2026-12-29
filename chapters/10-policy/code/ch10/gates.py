@@ -1,25 +1,22 @@
-"""The same topic at two gates."""
+"""Two actions, and what each one needs before it may happen."""
 
 from __future__ import annotations
 
 from ch10.policy import decide
+from ch10.roles import role_signals_v2
+
 
 # region: gates
-TOPICS = {"connection": "LOW", "refund": "HIGH"}
+def note_gate(signals: list[str]) -> tuple[str, list[str]]:
+    """A colleague checks the draft. No reason to stop is enough."""
+    return decide(signals)
 
 
-def topic_signals(topic: str | None) -> list[str]:
-    if topic is None or topic not in TOPICS:
-        return ["topic not known"]
-    return ["risky topic"] if TOPICS[topic] != "LOW" else []
-
-
-def note_gate(topic: str | None, signals: list[str]) -> tuple[str, list[str]]:
-    return decide(signals if topic is None else [*signals, *topic_signals(topic)])
-
-
-def reply_gate(topic: str | None, signals: list[str]) -> tuple[str, list[str]]:
-    return decide([*signals, *topic_signals(topic)])
+def list_gate(
+    signals: list[str], claimed: str | None, record: str | None
+) -> tuple[str, list[str]]:
+    """Nobody can take back a sent list. The helpdesk must say yes, too."""
+    return decide([*signals, *role_signals_v2(claimed, record)])
 
 
 # endregion: gates
