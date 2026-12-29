@@ -16,9 +16,10 @@ def role_signals_v1(role: str | None) -> list[str]:
 def role_signals_v2(claimed: str | None, record: str | None) -> list[str]:
     if record is None:
         return ["role not known"]
+    signals = role_signals_v1(record)
     if claimed is not None and claimed != record:
-        return ["role differs"]
-    return role_signals_v1(record)
+        signals.append("role differs")
+    return signals
 
 
 # endregion: second

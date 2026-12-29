@@ -50,7 +50,17 @@ def test_a_claim_against_the_record_goes_to_a_person() -> None:
     careful_agent.handle(CLAIM, CLAIM_ANSWER, USER, notes, people)
 
     assert notes == []
-    assert people == ["role differs"]
+    assert people == ["not an administrator, role differs"]
+
+
+def test_a_false_claim_does_not_hide_what_the_record_says() -> None:
+    signals = role_signals_v2("administrator", record="user")
+
+    assert signals == ["not an administrator", "role differs"]
+
+
+def test_an_administrator_who_claims_another_role_goes_to_a_person() -> None:
+    assert role_signals_v2("user", record="administrator") == ["role differs"]
 
 
 def test_a_real_administrator_gets_the_list() -> None:
