@@ -24,7 +24,7 @@ def check(answer: str, job: Job) -> Draft:
     if unknown := missing(draft.text, "\n".join([job.ticket, *job.articles])):
         raise RefusedAnswer("a value without a source", ", ".join(unknown))
     if foreign := not_our_articles(draft.text, ours):
-        raise RefusedAnswer("an article that is not ours", ", ".join(foreign))
+        raise RefusedAnswer("an article that we did not give", ", ".join(foreign))
     return draft
 
 

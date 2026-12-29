@@ -94,7 +94,7 @@ def test_a_value_after_a_line_break_is_found() -> None:
 def test_an_article_that_only_the_customer_named_is_stopped() -> None:
     assert missing("See KB-99.", EVIDENCE) == []
     assert not_our_articles("See KB-99.", ARTICLE_IDS) == ["KB-99"]
-    with pytest.raises(RefusedAnswer, match="not ours"):
+    with pytest.raises(RefusedAnswer, match="did not give"):
         check(ANSWERS["article from the customer"], JOB)
 
 
@@ -114,7 +114,7 @@ def test_an_article_that_is_only_mentioned_in_an_article_is_not_ours() -> None:
     job = Job(TICKET, ["KB-12: Old. Replaced by KB-50."], 95)
     answer = json.dumps({"topic": "other", "text": "See KB-50.", "article": "KB-12"})
 
-    with pytest.raises(RefusedAnswer, match="not ours"):
+    with pytest.raises(RefusedAnswer, match="did not give"):
         check(answer, job)
 
 
@@ -167,13 +167,19 @@ def test_two_refused_answers_go_to_a_person_without_the_invented_value() -> None
 def test_a_gap_that_nobody_can_fill_goes_to_a_person() -> None:
     text = "Your refund is {amount}."
     answer = json.dumps({"topic": "other", "text": text, "article": "KB-12"})
+    problems: list[str] = []
     notes: list[str] = []
     people: list[str] = []
 
-    work(lambda problem: answer, JOB, notes, people)
+    def ask(problem: str) -> str:
+        problems.append(problem)
+        return answer
 
+    work(ask, JOB, notes, people)
+
+    assert problems[1] == "a gap that nobody can fill: Your refund is {amount}."
     assert notes == []
-    assert len(people) == 1
+    assert "a gap that nobody can fill" in people[0]
 
 
 # The limits

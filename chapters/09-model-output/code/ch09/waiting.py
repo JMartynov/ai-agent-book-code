@@ -1,4 +1,4 @@
-"""The number that the model should not calculate. The times are in UTC."""
+"""The number that the model should not calculate. The events are sorted, and in UTC."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def waited_minutes(events: list[tuple[datetime, str]], now: datetime) -> int:
 def fill(text: str, minutes: int) -> str:
     filled = text.replace("{waited}", f"{minutes} minutes")
     if "{" in filled or "}" in filled:
-        raise RefusedAnswer("a gap that nobody can fill")
+        raise RefusedAnswer("a gap that nobody can fill", filled)
     return filled
 
 

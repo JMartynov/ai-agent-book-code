@@ -9,7 +9,7 @@ SOURCE = "\n".join(ARTICLES)
 
 
 def main() -> None:
-    print("value   somewhere in the text  as a whole value")
+    print("value   somewhere in sources  as a whole value")
     for value in ("KB-77", "KB-1", "KB-12"):
         loose = "missing" if missing_loose(value, SOURCE) else "found"
         whole = "missing" if missing(value, SOURCE) else "found"

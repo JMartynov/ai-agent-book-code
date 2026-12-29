@@ -1,4 +1,4 @@
-"""The second version and three models: ``python -m ch09.after``."""
+"""The second version in three runs: ``python -m ch09.after``."""
 
 from __future__ import annotations
 

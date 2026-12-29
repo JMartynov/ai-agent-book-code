@@ -21,6 +21,8 @@ def missing(answer: str, evidence: str) -> list[str]:
 
 
 # region: articles
+# At most one character between KB and the digits.
+# With more, "100 KB, 50 files" would contain article KB-50.
 ARTICLE = re.compile(r"\bKB\W?(\d+)", re.I)
 
 
