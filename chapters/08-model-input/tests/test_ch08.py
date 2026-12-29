@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 from ch08.loose_prompt import build_all, build_without_forbidden
 from ch08.safe_prompt import build, cut, left_out, mask
@@ -63,6 +65,14 @@ def test_a_card_number_is_masked() -> None:
 
 def test_a_mail_address_is_masked() -> None:
     assert mask("Write to ada@home today") == "Write to [mail] today"
+
+
+def test_a_long_word_does_not_stop_the_mask() -> None:
+    """Without the lookbehind in MAIL, this takes minutes."""
+    word = "a" * 200_000
+    start = time.perf_counter()
+    assert mask(word) == word
+    assert time.perf_counter() - start < 5
 
 
 def test_a_name_is_not_masked() -> None:

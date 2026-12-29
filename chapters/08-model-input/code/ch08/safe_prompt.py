@@ -31,7 +31,7 @@ def left_out(ticket: Ticket) -> list[str]:
 
 # region: mask
 CARD = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
-MAIL = re.compile(r"\S+@\S+")
+MAIL = re.compile(r"(?<!\S)\S+@\S+")
 
 
 def mask(text: str) -> str:
