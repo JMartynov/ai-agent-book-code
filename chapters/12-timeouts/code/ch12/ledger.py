@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from ch12.helpdesk import new_mark
+
 
 # region: states
 class State(StrEnum):
@@ -27,6 +29,6 @@ class Entry:
 class Ledger(dict[str, Entry]):
     def start(self, step: str) -> Entry:
         """A second attempt keeps the mark of the first."""
-        entry = self.setdefault(step, Entry(f"mark-{len(self) + 1}", State.PENDING))
+        entry = self.setdefault(step, Entry(new_mark(), State.PENDING))
         entry.state = State.PENDING
         return entry

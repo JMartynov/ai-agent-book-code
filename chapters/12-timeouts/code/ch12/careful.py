@@ -1,12 +1,10 @@
-"""Second version: record, send once, and then only search."""
+"""Third version: record, send once, and then only search."""
 
 from __future__ import annotations
 
-from ch12.clock import Clock
+from ch12.clock import WAITS, Clock
 from ch12.helpdesk import Helpdesk, Refused
 from ch12.ledger import Entry, Ledger, State
-
-WAITS = (0, 15, 45, 120)
 
 
 # region: write
@@ -18,7 +16,7 @@ def write_once(
         return entry.state
     if entry and entry.state in (State.PENDING, State.UNKNOWN):
         return settle(entry, desk, clock)
-    entry = ledger.start(step)
+    entry = ledger.start(step)  # now the state is "pending"
     try:
         desk.add_note(text, entry.mark)
         entry.state = State.DONE

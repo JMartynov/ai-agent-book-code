@@ -1,11 +1,13 @@
-"""Chapter 12: after a timeout, the state of a write is unknown."""
+"""Chapter 12: after a write without an answer, the only honest state is "unknown"."""
 
 from __future__ import annotations
 
+import pytest
 from ch12.careful import settle, write_once
 from ch12.clock import Clock
-from ch12.helpdesk import ONE_HOUR, Fault, Helpdesk
+from ch12.helpdesk import ONE_HOUR, Crash, Fault, Helpdesk, Note
 from ch12.ledger import Entry, Ledger, State
+from ch12.look_then_send import write_and_look
 from ch12.naive import write_with_retry
 from ch12.trail import Trail, append, first_break
 
@@ -18,6 +20,42 @@ def test_a_retry_after_a_lost_answer_writes_two_notes() -> None:
     desk = Helpdesk(Clock(), Fault.ANSWER_LOST)
 
     assert write_with_retry(TEXT, desk) == "done"
+    assert len(desk.notes()) == 2
+
+
+def test_a_retry_repairs_a_lost_note() -> None:
+    desk = Helpdesk(Clock(), Fault.NOTE_LOST)
+
+    assert write_with_retry(TEXT, desk) == "done"
+    assert len(desk.notes()) == 1
+
+
+# The second version
+
+
+def test_a_search_repairs_a_lost_answer() -> None:
+    clock = Clock()
+    desk = Helpdesk(clock, Fault.ANSWER_LOST)
+
+    assert write_and_look(TEXT, desk, clock) == "done"
+    assert (desk.posts, len(desk.notes())) == (1, 1)
+
+
+def test_sending_again_after_a_search_can_double_a_late_note() -> None:
+    clock = Clock()
+    desk = Helpdesk(clock, Fault.STORED_LATE)
+
+    assert write_and_look(TEXT, desk, clock) == "done"
+    assert clock.now == 180
+    clock.wait(ONE_HOUR)
+    assert len(desk.notes()) == 2
+
+
+def test_the_second_version_takes_a_broken_search_for_nothing_found() -> None:
+    clock = Clock()
+    desk = Helpdesk(clock, Fault.SEARCH_FAILS)
+
+    assert write_and_look(TEXT, desk, clock) == "done"
     assert len(desk.notes()) == 2
 
 
@@ -161,7 +199,7 @@ def test_a_late_note_inside_the_window_settles_the_step() -> None:
     clock, ledger = Clock(), Ledger()
     desk = Helpdesk(clock)
     entry = ledger.start(STEP)
-    desk._stored.append((30, entry.mark))
+    desk._stored.append(Note(TEXT, entry.mark, visible_from=30))
 
     assert settle(entry, desk, clock) == State.DONE
     assert clock.now == 60
@@ -172,13 +210,39 @@ def test_a_late_note_inside_the_window_settles_the_step() -> None:
 
 def test_a_restart_after_a_crash_searches_before_it_sends() -> None:
     clock, ledger = Clock(), Ledger()
-    desk = Helpdesk(clock)
-    entry = ledger.start(STEP)
-    desk.add_note(TEXT, entry.mark)
-    # Here the process stops: the note exists, and the record still says "pending".
+    desk = Helpdesk(clock, Fault.CRASH)
+    with pytest.raises(Crash):
+        write_once(STEP, TEXT, desk, ledger, clock)
+    assert ledger[STEP].state == State.PENDING
 
     assert write_once(STEP, TEXT, desk, ledger, clock) == State.DONE
     assert desk.posts == 1
+
+
+def test_a_crash_during_the_search_leads_to_another_search() -> None:
+    clock, ledger = Clock(), Ledger()
+    desk = Helpdesk(clock)
+    entry = ledger.start(STEP)
+    desk.add_note(TEXT, entry.mark)
+    entry.state = State.UNKNOWN
+
+    assert write_once(STEP, TEXT, desk, ledger, clock) == State.DONE
+    assert desk.posts == 1
+
+
+# The mark
+
+
+def test_two_steps_have_different_marks() -> None:
+    ledger = Ledger()
+
+    assert ledger.start("ticket-7/note").mark != ledger.start("ticket-8/note").mark
+
+
+def test_a_second_attempt_keeps_the_mark() -> None:
+    ledger = Ledger()
+
+    assert ledger.start(STEP).mark == ledger.start(STEP).mark
 
 
 # The trail
