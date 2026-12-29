@@ -5,10 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-# region: gate
+# region: evidence
 @dataclass(frozen=True)
 class Evidence:
-    """Results for twenty support tickets. None means: nobody has looked."""
+    """Results for twenty old tickets. None means: nobody has looked."""
 
     answered_by_a_rule: int | None
     right_article_found: int | None
@@ -21,6 +21,10 @@ class Limits:
     search_is_good_enough: int = 12
 
 
+# endregion: evidence
+
+
+# region: decide
 def decide(evidence: Evidence, limits: Limits) -> str:
     rule, found = evidence.answered_by_a_rule, evidence.right_article_found
     if evidence.internal_notes is False:
@@ -34,4 +38,4 @@ def decide(evidence: Evidence, limits: Limits) -> str:
     return "GO"
 
 
-# endregion: gate
+# endregion: decide

@@ -1,4 +1,4 @@
-"""Three cheap checks on twenty invented support tickets."""
+"""Three cheap checks on twenty invented tickets. Not in the chapter."""
 
 from __future__ import annotations
 

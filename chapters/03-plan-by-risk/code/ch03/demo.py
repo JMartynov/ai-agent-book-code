@@ -1,19 +1,19 @@
-"""One backlog in three orders: ``python -m ch03.demo``."""
+"""One plan in three orders: ``python -m ch03.demo``."""
 
 from __future__ import annotations
 
 from ch03 import by_risk, by_size
 from ch03.bad_news import answered_on
-from ch03.tickets import NOTES, TICKETS, USERS, without_need
+from ch03.tasks import NOTES, TASKS, USERS, without_need
 
 
 def main() -> None:
     plans = [
-        by_size.order(TICKETS),
-        by_risk.order(TICKETS),
-        by_risk.order(without_need(TICKETS, "T10", "T06")),
+        by_size.order(TASKS),
+        by_risk.order(TASKS),
+        by_risk.order(without_need(TASKS, "T10", "T06")),
     ]
-    print(f"{'Ten invented tickets':41}{'Smallest':>9}{'Risk':>8}{'One need':>10}")
+    print(f"{'Ten invented tasks':41}{'Smallest':>9}{'Risk':>8}{'One need':>10}")
     print(f"{'':41}{'first':>9}{'first':>8}{'removed':>10}")
     for question in (NOTES, USERS):
         days = [answered_on(plan)[question] for plan in plans]

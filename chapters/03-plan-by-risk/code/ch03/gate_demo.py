@@ -1,4 +1,4 @@
-"""Four helpdesks at the gate: ``python -m ch03.gate_demo``."""
+"""Four helpdesks at the gate: ``python -m ch03.gate_demo``. Not in the chapter."""
 
 from __future__ import annotations
 
