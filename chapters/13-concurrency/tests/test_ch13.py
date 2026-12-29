@@ -1,11 +1,11 @@
-"""Chapter 13: an answer is valid only for the ticket that the agent read."""
+"""Chapter 13: an answer is valid only for the ticket that was read."""
 
 from __future__ import annotations
 
 from ch13 import run_v1, run_v2
-from ch13.demo import never
 from ch13.desk import AGENT, Message, Ticket, TicketWithClock
 from ch13.echo import only_own_note
+from ch13.loop import never
 from ch13.watch import LIMIT, watch
 
 QUESTION = Message("customer", "I cannot connect.")
@@ -30,10 +30,10 @@ def test_the_first_version_answers_an_old_ticket() -> None:
     ]
 
 
-def test_the_first_version_reacts_to_its_own_note() -> None:
+def test_without_the_echo_rule_the_agent_answers_itself_until_the_limit() -> None:
     ticket = Ticket([QUESTION])
 
-    watch(ticket, run_v1.answer, never)
+    watch(ticket, run_v2.answer, never)
 
     assert len(notes(ticket)) == LIMIT
 
@@ -88,6 +88,13 @@ def test_a_note_that_missed_a_message_is_no_echo() -> None:
     run_v2.answer(ticket)
 
     assert not only_own_note(ticket)
+
+
+def test_a_message_in_the_gap_gets_a_second_note() -> None:
+    ticket = Ticket([QUESTION], {"gap": SOLVED})
+
+    assert watch(ticket, run_v2.answer, only_own_note) == ["done", "done", "ignored"]
+    assert notes(ticket)[-1] == "Nothing to do, the problem is solved."
 
 
 # The limits

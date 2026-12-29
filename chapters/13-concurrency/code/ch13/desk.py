@@ -1,4 +1,4 @@
-"""A fake ticket. A script decides when somebody else writes."""
+"""A fake ticket and a scripted model. A script decides when a colleague writes."""
 
 from __future__ import annotations
 
@@ -20,7 +20,6 @@ class Message:
 class Ticket:
     messages: list[Message]
     script: dict[Moment, Message] = field(default_factory=dict)
-    log: list[str] = field(default_factory=list)
 
     @property
     def version(self) -> int:
@@ -29,7 +28,6 @@ class Ticket:
 
     def add(self, message: Message) -> None:
         self.messages.append(message)
-        self.log.append(f"{message.author}: {message.text}")
 
     def meanwhile(self, moment: Moment) -> None:
         """Somebody else writes now, if the script says so. Once."""

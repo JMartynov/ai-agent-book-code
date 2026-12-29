@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from ch13.desk import Ticket
 
-LIMIT = 4
+LIMIT = 4  # only for the example, which would never end without it
 
 
 # region: watch
