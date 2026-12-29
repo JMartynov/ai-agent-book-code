@@ -13,7 +13,7 @@ from ch05.gamma import GammaDesk
 from ch05.helpdesk import FakeHelpdesk
 from ch05.kims_check import kims_check
 from ch05.shape_check import has_all_methods
-from ch05.suite import accepted, run
+from ch05.suite import CannotCheck, accepted, run
 
 # Before the shared checks
 
@@ -67,7 +67,7 @@ def test_the_repaired_connector_is_accepted() -> None:
 def test_a_skipped_check_is_not_a_pass() -> None:
     class CannotLoseAnAnswer(FakeHelpdesk):
         def lose_next_answer(self) -> None:
-            raise NotImplementedError
+            raise CannotCheck
 
     def setup() -> tuple[GammaDesk, FakeHelpdesk]:
         helpdesk = CannotLoseAnAnswer(shows_html=True)
@@ -180,6 +180,20 @@ def test_an_unexpected_error_does_not_end_the_other_checks() -> None:
     assert last == "RuntimeError instead of NotFound"
 
 
+def test_an_unfinished_connector_is_not_only_skipped() -> None:
+    class Unfinished(AlphaDesk):
+        def add_internal_note(self, ticket: str, key: str, text: str) -> None:
+            raise NotImplementedError
+
+    def setup() -> tuple[Unfinished, FakeHelpdesk]:
+        helpdesk = FakeHelpdesk(shows_html=False)
+        return Unfinished(helpdesk), helpdesk
+
+    result = run(setup)["the_text_arrives_whole"]
+
+    assert result == "unexpected NotImplementedError"
+
+
 def test_a_cut_text_is_not_found() -> None:
     class CutsLongTexts(AlphaDesk):
         def add_internal_note(self, ticket: str, key: str, text: str) -> None:
@@ -219,6 +233,15 @@ def test_a_missing_ticket_is_refused() -> None:
 
     with pytest.raises(NotFound):
         desk.add_internal_note("T9", "k1", "Hello")
+
+
+def test_a_known_key_keeps_the_first_text() -> None:
+    desk, helpdesk = setups.gamma()
+    desk.add_internal_note("T1", "k1", "first")
+
+    desk.add_internal_note("T1", "k1", "second")
+
+    assert helpdesk.screen("T1") == ["first"]
 
 
 def test_a_lost_answer_is_reported_after_the_note_was_stored() -> None:

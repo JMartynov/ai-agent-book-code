@@ -24,6 +24,10 @@ class CheckedHelpdesk(Protocol):
 Setup = Callable[[], tuple[Desk, CheckedHelpdesk]]
 
 
+class CannotCheck(Exception):
+    """The helpdesk behind the connector cannot do what a check needs."""
+
+
 class Broken(Exception):
     """A promise that was not kept, in words for the author of the connector."""
 
@@ -93,7 +97,7 @@ def run(setup: Setup) -> dict[str, str]:
         try:
             check(*setup())
             results[check.__name__] = "kept"
-        except NotImplementedError:
+        except CannotCheck:
             results[check.__name__] = "skipped"
         except Broken as broken:
             results[check.__name__] = str(broken)
