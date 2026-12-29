@@ -65,4 +65,8 @@ class GammaDesk(AlphaDesk):
 
 
 #: The installed connectors, by name.
-INSTALLED = {"Alpha": AlphaDesk, "Beta": BetaDesk, "Gamma": GammaDesk}
+INSTALLED: dict[str, type[AlphaDesk] | type[BetaDesk]] = {
+    "Alpha": AlphaDesk,
+    "Beta": BetaDesk,
+    "Gamma": GammaDesk,
+}

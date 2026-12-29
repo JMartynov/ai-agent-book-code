@@ -10,7 +10,7 @@ import re
 
 # region: names
 def names_in(source: str, helpdesks: list[str]) -> list[str]:
-    names = re.compile("|".join(helpdesks), re.IGNORECASE)
+    names = re.compile("|".join(map(re.escape, helpdesks)), re.IGNORECASE)
     return [
         f"Line {number} names a helpdesk: {line.strip()}\n"
         "The core asks what a helpdesk can do, never which one it is.\n"
