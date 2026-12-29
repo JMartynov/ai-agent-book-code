@@ -91,7 +91,7 @@ def test_both_orders_contain_the_same_tasks() -> None:
 
 
 @pytest.mark.parametrize("order", [by_size.order, by_risk.order])
-def test_no_ticket_starts_before_what_it_needs(order) -> None:  # type: ignore[no-untyped-def]
+def test_no_task_starts_before_what_it_needs(order) -> None:  # type: ignore[no-untyped-def]
     assert started_too_early(order(TASKS)) == []
 
 
