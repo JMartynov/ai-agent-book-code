@@ -1,4 +1,4 @@
-"""The version that works in the demo."""
+"""The first program: it sends every answer."""
 
 from __future__ import annotations
 

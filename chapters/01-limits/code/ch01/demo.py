@@ -31,8 +31,8 @@ def main() -> None:
     print("Tickets")
     for ticket in TICKETS.values():
         print(f"  {ticket.ticket_id} {ticket.text}")
-    report("Demo agent", naive_desk)
-    report("Careful agent", careful_desk)
+    report("First program", naive_desk)
+    report("New program", careful_desk)
 
 
 if __name__ == "__main__":

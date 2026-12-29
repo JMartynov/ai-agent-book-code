@@ -50,12 +50,16 @@ def _signals(data: PolicyInput, rules: PolicyRules) -> list[tuple[str, RiskLevel
     return found
 
 
+# region: topic-risk
 def topic_risk(topic: str | None, rules: PolicyRules) -> RiskLevel:
     if topic is None:
         return "LOW"
     if topic in rules.stop_topics:
         return "HIGH"
     return rules.topic_risk.get(topic, rules.default_risk)
+
+
+# endregion: topic-risk
 
 
 # region: decide

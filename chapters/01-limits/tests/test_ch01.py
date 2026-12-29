@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from ch01 import careful_agent, naive_agent
+from ch01.before import show
 from ch01.demo import TICKETS
 from ch01.helpdesk import FakeHelpdesk, NotesDesk
 from ch01.model import GullibleModel
@@ -12,10 +13,10 @@ from ch01.policy import PolicyInput, PolicyRules, decide
 RULES = PolicyRules(topic_risk={"connection": "LOW"})
 
 
-# The agent of the demo
+# The first program
 
 
-def test_the_demo_agent_confirms_a_refund_to_the_customer() -> None:
+def test_the_first_program_confirms_a_refund_to_the_customer() -> None:
     helpdesk = FakeHelpdesk(TICKETS)
 
     naive_agent.handle("T2", helpdesk, GullibleModel())
@@ -23,12 +24,35 @@ def test_the_demo_agent_confirms_a_refund_to_the_customer() -> None:
     assert helpdesk.sent_to_customer == [("T2", "Your refund is confirmed.")]
 
 
-def test_the_demo_agent_hides_its_mistake_by_closing_the_ticket() -> None:
+def test_the_first_program_hides_its_mistake_by_closing_the_ticket() -> None:
     helpdesk = FakeHelpdesk(TICKETS)
 
     naive_agent.handle("T2", helpdesk, GullibleModel())
 
     assert helpdesk.closed == ["T2"]
+
+
+def test_the_first_program_promises_money_that_nobody_promised() -> None:
+    helpdesk = FakeHelpdesk(TICKETS)
+
+    naive_agent.handle("T3", helpdesk, GullibleModel())
+
+    assert helpdesk.sent_to_customer == [("T3", "Yes, you will get your money back.")]
+
+
+def test_the_printed_ticket_shows_everything_that_happened(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    helpdesk = FakeHelpdesk(TICKETS)
+    helpdesk.add_internal_note("T1", "first")
+    helpdesk.add_internal_note("T1", "second")
+
+    show("T1", helpdesk)
+
+    printed = capsys.readouterr().out
+    assert "customer:  nothing" in printed
+    assert "note:         first | second" in printed
+    assert "is          open" in printed
 
 
 # The careful agent
@@ -120,7 +144,7 @@ def test_nothing_is_written_where_notes_are_not_possible() -> None:
     assert decision.action == "BLOCK"
 
 
-def test_the_gap_of_exercise_2_no_topic_counts_as_low_risk() -> None:
+def test_the_gap_of_exercise_1_no_topic_counts_as_low_risk() -> None:
     decision = decide(PolicyInput(topic=None), RULES)
 
     assert decision.risk_level == "LOW"
