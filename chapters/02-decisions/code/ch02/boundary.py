@@ -1,4 +1,6 @@
-"""Guards decision D-001: the core imports no connector.
+"""Guards another decision, D-001. Not shown in the chapter.
+
+The core of a program imports no connector to a helpdesk.
 
 It reads import statements. A connector that is loaded by a string passes.
 """

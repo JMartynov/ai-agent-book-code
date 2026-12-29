@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 RECORDS = Path(__file__).parent / "records"
+#: D-003 and D-004 after the team has changed its mind.
+LATER = Path(__file__).parent / "records_later"
 STATUSES = ("proposed", "accepted", "rejected", "replaced")
 
 

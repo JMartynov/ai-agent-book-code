@@ -1,4 +1,8 @@
-"""Finds contradictions inside the records. It cannot see what is really in effect."""
+"""Finds contradictions inside the records, such as a link in one direction.
+
+It cannot see what is really in effect, and it does not open the file that a record
+names under ``check``.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +15,8 @@ def status_problems(records: list[Record]) -> list[str]:
     for record in records:
         if record.status in ("proposed", "rejected") and record.in_effect == "yes":
             found.append(f"{record.id} is in effect, but {record.owner} has not agreed")
+        if (record.status == "replaced") != bool(record.replaced_by):
+            found.append(f"{record.id}: the status and 'replaced by' do not fit")
         if record.check_missing:
             found.append(f"{record.id} still waits for its check")
         elif record.status == "accepted" and not (record.check or record.no_check):

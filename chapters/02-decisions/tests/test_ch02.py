@@ -1,13 +1,22 @@
-"""Chapter 2: what the text says about the two projects is true for the code."""
+"""Chapter 2: what the text says about Kim's change and the records is true."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 
 import pytest
-from ch02 import boundary, silent_log, speaking_log
+from ch02 import boundary, notes_only, silent_log, speaking_log
 from ch02.demo import CHANGE
-from ch02.records import Record, read_record, read_records
+from ch02.desk import FakeHelpdesk, NotesDesk
+from ch02.kims_change import (
+    DRAFT,
+    TICKETS,
+    KimsDesk,
+    handle,
+    kims_test_passes,
+    old_test_passes,
+)
+from ch02.records import LATER, RECORDS, Record, read_record, read_records
 
 CORE_RULE = Record(
     id="D-001",
@@ -21,11 +30,92 @@ CORE_RULE = Record(
     check="boundary.py",
 )
 
+NOTES_ONLY = Record(
+    id="D-003",
+    title="The agent writes only internal notes.",
+    status="accepted",
+    owner="the support lead",
+    why="A message to a customer cannot be taken back.",
+)
 
-# The first project
+
+# Kim's change without a record
 
 
-def test_the_first_check_reports_nothing_about_our_records() -> None:
+def test_kims_change_sends_the_false_promise() -> None:
+    helpdesk = FakeHelpdesk(TICKETS)
+
+    handle("T3", KimsDesk(helpdesk), DRAFT)
+
+    assert helpdesk.sent_to_customer == [("T3", "Yes, you will get your money back.")]
+
+
+def test_the_old_test_fails_after_kims_change() -> None:
+    helpdesk = FakeHelpdesk(TICKETS)
+
+    handle("T3", KimsDesk(helpdesk), DRAFT)
+
+    assert not old_test_passes(helpdesk)
+
+
+def test_the_test_that_kim_corrected_passes() -> None:
+    helpdesk = FakeHelpdesk(TICKETS)
+
+    handle("T3", KimsDesk(helpdesk), DRAFT)
+
+    assert kims_test_passes(helpdesk)
+
+
+# The check for D-003
+
+
+def test_the_agent_has_only_the_agreed_operations() -> None:
+    decision = read_record("D-003", (RECORDS / "D-003.md").read_text("utf-8"))
+
+    problems = notes_only.refusals(NotesDesk, decision)
+
+    assert problems == [], "\n".join(problems)
+
+
+def test_the_message_quotes_the_record() -> None:
+    refusals = notes_only.refusals(KimsDesk, NOTES_ONLY)
+
+    assert refusals == [
+        "KimsDesk has a new operation: reply\n"
+        "D-003: The agent writes only internal notes.\n"
+        "Why: A message to a customer cannot be taken back.\n"
+        "To change this decision, talk to the support lead."
+    ]
+
+
+def test_the_price_of_the_check_is_a_refused_operation_that_only_reads() -> None:
+    class DeskWithHistory(NotesDesk):
+        def read_history(self) -> None: ...
+
+    assert len(notes_only.refusals(DeskWithHistory, NOTES_ONLY)) == 1
+
+
+def test_an_operation_added_at_run_time_is_not_found() -> None:
+    class DynamicDesk(NotesDesk):
+        def __init__(self, desk: FakeHelpdesk) -> None:
+            super().__init__(desk)
+            self.reply = desk.reply
+
+    assert notes_only.refusals(DynamicDesk, NOTES_ONLY) == []
+
+
+def test_an_agreed_name_that_secretly_sends_is_not_found() -> None:
+    class SlyDesk(NotesDesk):
+        def add_internal_note(self, ticket_id: str, text: str) -> None:
+            self._desk.reply(ticket_id, text)
+
+    assert notes_only.refusals(SlyDesk, NOTES_ONLY) == []
+
+
+# The fields of a record
+
+
+def test_our_records_have_no_empty_field() -> None:
     assert silent_log.problems(read_records()) == []
 
 
@@ -33,7 +123,7 @@ def test_the_first_check_reports_nothing_about_our_records() -> None:
     "field",
     ["title", "status", "owner", "why", "rejected", "price", "reopen_when"],
 )
-def test_the_first_check_notices_an_empty_field(field: str) -> None:
+def test_an_empty_field_is_reported(field: str) -> None:
     incomplete = replace(CORE_RULE, **{field: ""})
 
     assert silent_log.problems([incomplete]) == ["D-001: a field is empty"]
@@ -59,7 +149,7 @@ def test_an_unknown_field_is_reported_with_its_record() -> None:
         read_record("D-009", "title: x\nstatus: proposed\ncolour: red\n")
 
 
-# A check that quotes the decision
+# Another check that quotes its decision: no connector in the core
 
 
 def test_the_refusal_names_the_decision_with_its_reason_plus_owner() -> None:
@@ -120,7 +210,9 @@ def test_the_price_of_the_check_is_a_refused_name_that_only_looks_like_one() -> 
 
 
 def test_our_records_have_two_open_points() -> None:
-    assert speaking_log.status_problems(read_records()) == [
+    records = read_records() + read_records(LATER)
+
+    assert speaking_log.status_problems(records) == [
         "D-002 is in effect, but the product owner has not agreed",
         "D-004 still waits for its check",
     ]
@@ -148,11 +240,27 @@ def test_a_decision_without_a_check_must_say_why() -> None:
     ]
 
 
+def test_a_replaced_decision_without_a_successor_is_a_problem() -> None:
+    old = replace(CORE_RULE, status="replaced")
+
+    assert speaking_log.status_problems([old]) == [
+        "D-001: the status and 'replaced by' do not fit"
+    ]
+
+
+def test_an_accepted_decision_with_a_successor_is_a_problem() -> None:
+    old = replace(CORE_RULE, replaced_by="D-009")
+
+    assert speaking_log.status_problems([old]) == [
+        "D-001: the status and 'replaced by' do not fit"
+    ]
+
+
 # The links between an old record and a new one
 
 
 def test_our_records_name_each_other() -> None:
-    assert speaking_log.link_problems(read_records()) == []
+    assert speaking_log.link_problems(read_records(LATER)) == []
 
 
 def test_an_old_record_must_name_its_successor() -> None:

@@ -30,7 +30,7 @@ python -m ch01.demo
 | Chapter | Title and folder | Command |
 | --- | --- | --- |
 | 1 | [Decide what it must never do](chapters/01-limits) | `uv run --directory chapters/01-limits/code python -m ch01.before`<br>`uv run --directory chapters/01-limits/code python -m ch01.after`<br>`uv run --directory chapters/01-limits/code python -m ch01.demo` |
-| 2 | [Write the decision down](chapters/02-decisions) | `uv run --directory chapters/02-decisions/code python -m ch02.demo` |
+| 2 | [Write the decision down](chapters/02-decisions) | `uv run --directory chapters/02-decisions/code python -m ch02.before`<br>`uv run --directory chapters/02-decisions/code python -m ch02.after`<br>`uv run --directory chapters/02-decisions/code python -m ch02.demo` |
 | 3 | [Plan by risk](chapters/03-plan-by-risk) | `uv run --directory chapters/03-plan-by-risk/code python -m ch03.demo`<br>`uv run --directory chapters/03-plan-by-risk/code python -m ch03.gate_demo` |
 | 4 | [Draw the boundary](chapters/04-boundary) | `uv run --directory chapters/04-boundary/code python -m ch04.demo` |
 | 5 | [Make the contract testable](chapters/05-contract) | `uv run --directory chapters/05-contract/code python -m ch05.demo` |

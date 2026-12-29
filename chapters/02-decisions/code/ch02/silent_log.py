@@ -1,4 +1,4 @@
-"""The first check: is every record complete? It never looks at a change."""
+"""Is each field of a record filled in? Not shown in the chapter."""
 
 from __future__ import annotations
 
