@@ -1,1 +1,1 @@
-"""Example of chapter 8: three prompts for one ticket, and a long thread."""
+"""Example of chapter 8: what a model gets to read about a ticket."""

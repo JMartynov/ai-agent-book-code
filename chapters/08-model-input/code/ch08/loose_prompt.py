@@ -1,4 +1,4 @@
-"""The first two versions: send everything, or everything but the forbidden."""
+"""The first version: send every field, except those that we know to be private."""
 
 from __future__ import annotations
 
