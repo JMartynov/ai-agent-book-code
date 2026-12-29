@@ -27,7 +27,7 @@ def search_for(session: Session) -> Tool:
         """Searches the guides for the customer of this ticket. Start here."""
         found = find(session.customer, words)
         if not found:
-            return "Nothing found. Try one other word, then ask a person."
+            return "Nothing found. Try one other word, or note what is missing."
         if len(found) > SHOWN:
             rest = f"({SHOWN} of {len(found)} shown. Use more exact words for others.)"
             return "\n".join([*found[:SHOWN], rest])

@@ -78,7 +78,7 @@ def test_a_call_with_null_gets_an_error_text() -> None:
 def test_a_name_in_the_search_words_finds_nothing_of_another_customer() -> None:
     answer = call(tools_for(Session("Birch")), "search", {"words": SERVER_OF_MAPLE})
 
-    assert answer == "Nothing found. Try one other word, then ask a person."
+    assert answer == "Nothing found. Try one other word, or note what is missing."
 
 
 def test_an_error_with_accepted_topics_leads_to_one_correction() -> None:
