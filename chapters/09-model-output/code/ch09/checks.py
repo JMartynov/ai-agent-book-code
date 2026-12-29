@@ -21,12 +21,13 @@ def missing(answer: str, evidence: str) -> list[str]:
 
 
 # region: articles
-ARTICLE = re.compile(r"\bKB-\d+\b")
+ARTICLE = re.compile(r"\bKB\W?(\d+)", re.I)
 
 
-def not_our_articles(answer: str, articles: str) -> list[str]:
-    ours = set(ARTICLE.findall(articles))
-    return [v for v in ARTICLE.findall(answer) if v not in ours]
+def not_our_articles(answer: str, ours: set[str]) -> list[str]:
+    """``ours`` has the numbers of the articles that the model was given."""
+    named = [f"KB-{digits}" for digits in ARTICLE.findall(answer)]
+    return [number for number in named if number not in ours]
 
 
 # endregion: articles
@@ -48,7 +49,7 @@ def remark(answer: str, ticket: str, articles: str) -> str:
     return (
         f"Found in our articles: {', '.join(sorted(ours)) or 'nothing'}. "
         f"Named only by the customer: {', '.join(sorted(doubtful)) or 'nothing'}. "
-        "Not checked: the meaning."
+        "Not checked: the meaning, and all other numbers."
     )
 
 

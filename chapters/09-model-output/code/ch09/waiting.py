@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from ch09.proposal import RefusedAnswer
+
 # region: events
 EVENTS = [
     (datetime(2026, 12, 1, 9, 0), "waiting for us"),
@@ -31,8 +33,8 @@ def waited_minutes(events: list[tuple[datetime, str]], now: datetime) -> int:
 # region: fill
 def fill(text: str, minutes: int) -> str:
     filled = text.replace("{waited}", f"{minutes} minutes")
-    if "{" in filled:
-        raise ValueError("a gap that nobody can fill")
+    if "{" in filled or "}" in filled:
+        raise RefusedAnswer("a gap that nobody can fill")
     return filled
 
 

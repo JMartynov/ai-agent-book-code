@@ -18,14 +18,14 @@ ARTICLES = [
 
 
 def _answer(text: str, **more: object) -> str:
-    return json.dumps({"topic": "export", "text": text, "article": "KB-12", **more})
+    return json.dumps({"topic": "other", "text": text, "article": "KB-12", **more})
 
 
 ANSWERS = {
     "correct": _answer("You have waited {waited}. Restart the export. See KB-12."),
     "invented article": _answer("Follow the steps in KB-77."),
     "beginning of another id": _answer("Follow the steps in KB-1."),
-    "own arithmetic": _answer("Restart the export.", waited_minutes=20),
+    "own arithmetic": _answer("Restart the export.", waited_minutes=45),
     "article from the customer": _answer("Follow the steps in KB-99."),
     "opposite of the article": _answer("Never restart. You lose data."),
 }
