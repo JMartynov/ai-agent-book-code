@@ -31,36 +31,18 @@ def investigate(model: Model, search: Callable[[str], str]) -> str:
         wish = model.next_wish(known)
         if wish.kind == "write":
             return wish.text
-        found = search(wish.text) if wish.kind == "search" else "code decides later"
-        known.append(found)
+        if wish.kind == "search":
+            known.append(search(wish.text))
+        else:
+            known.append("ERROR: no such tool. Search, or write your draft.")
     raise TooManyRounds
 
 
 # endregion: investigate
 
 
-# region: run
-def run(
-    ticket: str,
-    model: Model,
-    search: Callable[[str], str],
-    notes: list[str],
-    people: list[str],
-) -> RunRecord:
-    """``people`` is a queue that a person looks at."""
-    machine = Machine()
-    try:
-        outcome, reason = _work(machine, ticket, model, search, notes)
-    except Exception as problem:
-        outcome, reason = "ask a person", type(problem).__name__
-    machine.go(State.RECORD)
-    if outcome == "ask a person":
-        people.append(f"{ticket} ({reason})")
-    machine.go(State.DONE)
-    return RunRecord(machine.path, outcome, reason)
-
-
-def _work(
+# region: work
+def work(
     machine: Machine,
     ticket: str,
     model: Model,
@@ -71,10 +53,36 @@ def _work(
     draft = investigate(model, search)
     machine.go(State.DECIDE)
     if not may_write(ticket):
-        return "ask a person", "money"
+        return "ask a person", "risky subject"
     machine.go(State.WRITE)
     notes.append(draft)
     return "note written", "allowed"
+
+
+# endregion: work
+
+
+# region: run
+def run(
+    ticket: str,
+    model: Model,
+    search: Callable[[str], str],
+    notes: list[str],
+    people: list[str],
+) -> RunRecord:
+    """``people`` is a list that the support team looks at."""
+    machine = Machine()
+    try:
+        outcome, reason = work(machine, ticket, model, search, notes)
+    except Exception as problem:
+        outcome = "ask a person"
+        reason = f"stopped in {machine.path[-1]}: {type(problem).__name__}"
+    machine.go(State.RECORD)
+    record = RunRecord(machine.path, outcome, reason)
+    if outcome == "ask a person":
+        people.append(f"{ticket} ({reason})")
+    machine.go(State.DONE)
+    return record
 
 
 # endregion: run

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Literal, Protocol
 
 
+# region: wish
 @dataclass(frozen=True)
 class Wish:
     """What the model wants to do next."""
@@ -18,20 +19,28 @@ class Model(Protocol):
     def next_wish(self, known: list[str]) -> Wish: ...
 
 
+# endregion: wish
+
+
 class CalmModel:
     """Searches once, asks for permission, and then writes."""
 
     def next_wish(self, known: list[str]) -> Wish:
         draft = "Use the link 'Forgot password'."
-        plan = [Wish("search", "password"), Wish("check", draft), Wish("write", draft)]
-        return plan[len(known)]
+        return [
+            Wish("search", "password"),
+            Wish("check", "May I write?"),
+            Wish("write", draft),
+        ][len(known)]
 
 
 class RephrasingModel:
     """Asks the same question in new words, again and again."""
 
+    WORDS = ("import stops", "import hangs", "import aborts", "import incomplete")
+
     def next_wish(self, known: list[str]) -> Wish:
-        return Wish("search", f"refund, attempt {len(known) + 1}")
+        return Wish("search", self.WORDS[len(known) % len(self.WORDS)])
 
 
 class HastyModel:

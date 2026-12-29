@@ -23,8 +23,10 @@ ALLOWED = {
     State.RECORD: {State.DONE},
     State.DONE: set(),
 }
+# endregion: states
 
 
+# region: machine
 class Machine:
     def __init__(self) -> None:
         self.path = [State.READ]
@@ -35,4 +37,4 @@ class Machine:
         self.path.append(target)
 
 
-# endregion: states
+# endregion: machine

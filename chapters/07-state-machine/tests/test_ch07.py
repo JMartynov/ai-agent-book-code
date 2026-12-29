@@ -1,26 +1,33 @@
-"""Chapter 7: a counter ends a loop, and named states end a run."""
+"""Chapter 7: a model that may skip a step, and code that chooses the next one."""
 
 from __future__ import annotations
 
 import pytest
-from ch07.demo import FORGOTTEN, REFUND, broken_search, working_search
 from ch07.loop_agent import handle
 from ch07.model import CalmModel, HastyModel, RephrasingModel, Wish
+from ch07.policy import may_write
 from ch07.runner import run
 from ch07.states import ALLOWED, Machine, State
+from ch07.tickets import FORGOTTEN, IMPORT, REFUND, broken_search, working_search
 
 ENDED = {State.RECORD, State.DONE}
 
 
 class AskingModel:
+    """Asks for a tool that the second version does not have."""
+
     def next_wish(self, known: list[str]) -> Wish:
         return [Wish("check", "May I?"), Wish("write", "The draft.")][len(known)]
 
 
-# The loop with a counter
+# The model chooses the next step
 
 
-def test_the_loop_writes_without_the_policy() -> None:
+def test_the_rule_would_have_sent_the_refund_to_a_person() -> None:
+    assert not may_write(REFUND)
+
+
+def test_a_model_that_skips_the_rule_writes_its_note() -> None:
     notes: list[str] = []
 
     handle(REFUND, HastyModel(), working_search, notes)
@@ -28,10 +35,10 @@ def test_the_loop_writes_without_the_policy() -> None:
     assert notes == ["Your refund is on its way."]
 
 
-def test_the_counter_ends_the_run_without_a_sign() -> None:
+def test_the_counter_ends_the_loop_without_a_sign() -> None:
     notes: list[str] = []
 
-    handle(REFUND, RephrasingModel(), working_search, notes)
+    handle(IMPORT, RephrasingModel(), working_search, notes)
 
     assert notes == []
 
@@ -41,7 +48,7 @@ def test_a_failing_search_ends_the_loop_with_a_crash() -> None:
         handle(FORGOTTEN, CalmModel(), broken_search, [])
 
 
-# Named states
+# Code chooses the next step
 
 
 def test_a_calm_run_writes_its_note() -> None:
@@ -53,26 +60,33 @@ def test_a_calm_run_writes_its_note() -> None:
     assert notes == ["Use the link 'Forgot password'."]
 
 
-def test_a_model_cannot_skip_the_policy() -> None:
+def test_the_model_cannot_skip_the_rule() -> None:
     notes: list[str] = []
     people: list[str] = []
 
     run(REFUND, HastyModel(), working_search, notes, people)
 
     assert notes == []
-    assert people == [f"{REFUND} (money)"]
+    assert people == [f"{REFUND} (risky subject)"]
 
 
-def test_the_policy_also_sees_a_refund_in_capital_letters() -> None:
+def test_the_rule_also_sees_a_refund_in_capital_letters() -> None:
     notes: list[str] = []
-    people: list[str] = []
 
-    run("REFUND NOW", HastyModel(), working_search, notes, people)
+    run("REFUND NOW", HastyModel(), working_search, notes, [])
 
     assert notes == []
 
 
-def test_a_question_about_permission_is_not_a_draft() -> None:
+def test_the_rule_misses_a_refund_in_other_words() -> None:
+    notes: list[str] = []
+
+    run("I want my money back.", HastyModel(), working_search, notes, [])
+
+    assert notes == ["Your refund is on its way."]
+
+
+def test_a_call_of_the_removed_check_does_not_end_the_run() -> None:
     notes: list[str] = []
 
     run(FORGOTTEN, AskingModel(), working_search, notes, [])
@@ -83,16 +97,36 @@ def test_a_question_about_permission_is_not_a_draft() -> None:
 def test_a_model_that_only_searches_ends_with_a_person() -> None:
     people: list[str] = []
 
-    run(REFUND, RephrasingModel(), working_search, [], people)
+    run(IMPORT, RephrasingModel(), working_search, [], people)
 
-    assert people == [f"{REFUND} (TooManyRounds)"]
+    assert people == [f"{IMPORT} (stopped in Investigate: TooManyRounds)"]
 
 
-def test_a_failing_search_still_ends_in_a_record() -> None:
-    record = run(FORGOTTEN, CalmModel(), broken_search, [], [])
+def test_a_failing_search_ends_with_a_person() -> None:
+    people: list[str] = []
 
-    assert record.path[-2:] == [State.RECORD, State.DONE]
-    assert record.reason == "ConnectionError"
+    record = run(FORGOTTEN, CalmModel(), broken_search, [], people)
+
+    assert record.path == [
+        State.READ,
+        State.INVESTIGATE,
+        State.RECORD,
+        State.DONE,
+    ]
+    assert people == [f"{FORGOTTEN} (stopped in Investigate: ConnectionError)"]
+
+
+class BrokenNotes(list[str]):
+    def append(self, note: str) -> None:
+        raise ConnectionError(note)
+
+
+def test_a_failure_while_writing_ends_with_a_person() -> None:
+    people: list[str] = []
+
+    run(FORGOTTEN, CalmModel(), working_search, BrokenNotes(), people)
+
+    assert people == [f"{FORGOTTEN} (stopped in Write: ConnectionError)"]
 
 
 @pytest.mark.parametrize("state", sorted(set(State) - ENDED))
