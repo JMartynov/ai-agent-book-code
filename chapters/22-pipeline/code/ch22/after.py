@@ -12,7 +12,7 @@ from ch22.suite import COMPLETE, run
 def main() -> None:
     print("Friday, the new first line")
     print(f"  quick tests: {third(run(COMPLETE), RULES)}")
-    print("Friday, the connector takes the line from the core")
+    print("Friday, the connector knows both lines")
     results = run(REPAIRED)
     skipped = [f"{r.name} ({r.reason})" for r in results if r.state == "skipped"]
     print(f"  quick tests: {third(results, RULES)}")

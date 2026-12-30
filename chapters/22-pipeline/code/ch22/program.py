@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+OLD_LINE = "Draft, check it"
 NEW_LINE = "Suggestion of the program, please check"
 RUNS_FOR_ONE_TICKET = 3
 
@@ -22,8 +23,8 @@ def is_ours(text: str) -> bool:
 
 
 def is_ours_repaired(text: str) -> bool:
-    """The first line is now written down in one place only."""
-    return text.startswith(NEW_LINE)
+    """Knows both lines, because open tickets still have old notes."""
+    return text.startswith((OLD_LINE, NEW_LINE))
 
 
 # region: play

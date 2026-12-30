@@ -37,6 +37,12 @@ def test_a_connector_that_knows_the_new_line_gives_one_note() -> None:
     assert len(ticket) == 2
 
 
+def test_the_repaired_connector_still_knows_the_old_notes() -> None:
+    ticket = play("Draft, check it", is_ours_repaired)
+
+    assert len(ticket) == 2
+
+
 def test_the_pipeline_without_the_connector_skips_three_tests() -> None:
     results = run(PIPELINE)
 
