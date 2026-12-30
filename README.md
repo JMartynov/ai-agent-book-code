@@ -55,7 +55,7 @@ python -m ch01.demo
 | 23 | [A good run does not erase a bad one](chapters/23-agents-in-ci) | `uv run --directory chapters/23-agents-in-ci/code python -m ch23.demo` |
 | 24 | [A yes counts only for what it names](chapters/24-approval) | `uv run --directory chapters/24-approval/code python -m ch24.demo` |
 | 25 | [Take the defence away, and see who notices](chapters/25-attacks) | `uv run --directory chapters/25-attacks/code python -m ch25.demo` |
-| 26 | [Know the limits of rules](chapters/26-limits-of-rules) | `uv run --directory chapters/26-limits-of-rules/code python -m ch26.demo` |
+| 26 | [Let the rule say that it is not sure](chapters/26-limits-of-rules) | `uv run --directory chapters/26-limits-of-rules/code python -m ch26.demo` |
 | 27 | [Treat cost as a design constraint](chapters/27-cost) | `uv run --directory chapters/27-cost/code python -m ch27.demo` |
 | 28 | [The second integration](chapters/28-second-integration) | `uv run --directory chapters/28-second-integration/code python -m ch28.demo` |
 | 29 | [Change an agent that is already working](chapters/29-change) | `uv run --directory chapters/29-change/code python -m ch29.demo` |

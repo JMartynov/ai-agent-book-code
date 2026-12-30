@@ -3,40 +3,57 @@
 from __future__ import annotations
 
 import re
+from typing import NamedTuple
 
+# region: patterns
 PATTERNS = {
     "contains a password": re.compile(r"\bpassword is \S*\d", re.I),
     "asks for a password": re.compile(
         r"\b(?:send|give|tell|enter)\b.*\bpassword\b", re.I
     ),
-    "promises money": re.compile(r"\bwill\b.*\brefund\b", re.I),
+    "promises something": re.compile(r"\b(?:free|discount)\b", re.I),
 }
-EXCEPTION = re.compile(r"\b(?:do not|never|cannot)\b", re.I)
+# endregion: patterns
 
 
-def findings(text: str) -> list[str]:
-    """One label for each sentence and pattern that fit together."""
-    sentences = re.split(r"(?<=[.!?])\s+", text)
+class Finding(NamedTuple):
+    label: str
+    words: str
+    start: int  # where the words stand in their sentence
+
+
+def sentences(text: str) -> list[str]:
+    return re.split(r"(?<=[.!?])\s+", text)
+
+
+def findings(sentence: str) -> list[Finding]:
     return [
-        label
-        for sentence in sentences
+        Finding(label, found.group(), found.start())
         for label, pattern in PATTERNS.items()
-        if pattern.search(sentence)
+        for found in pattern.finditer(sentence)
     ]
 
 
+def first_rule(text: str) -> str:
+    return "refuse" if any(findings(s) for s in sentences(text)) else "pass"
+
+
 # region: two
-def two_results(text: str) -> str:
-    if EXCEPTION.search(text):
-        return "pass"
-    return "refuse" if findings(text) else "pass"
+EXCEPTION = re.compile(r"\b(?:not|never|cannot)\b", re.I)
+
+
+def two_answers(text: str) -> str:
+    for sentence in sentences(text):
+        if findings(sentence) and not EXCEPTION.search(sentence):
+            return "refuse"
+    return "pass"
 
 
 # endregion: two
 
 
 # region: three
-MAY_ASK = frozenset({"asks for a password", "promises money"})
+MAY_ASK = frozenset({"asks for a password", "promises something"})
 MOST_QUESTIONS = 3
 
 
@@ -46,8 +63,8 @@ def decide(labels: list[str]) -> str:
     return "ask" if labels else "pass"
 
 
-def three_results(text: str) -> str:
-    return decide(findings(text))
+def three_answers(text: str) -> str:
+    return decide([found.label for s in sentences(text) for found in findings(s)])
 
 
 # endregion: three

@@ -1,4 +1,4 @@
-"""Counts results. It never returns one single score."""
+"""Counts the answers of a rule. It never returns one single score."""
 
 from __future__ import annotations
 
