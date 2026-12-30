@@ -6,13 +6,11 @@ from collections.abc import Sequence
 
 
 # region: path
-def order_problem(steps: Sequence[str]) -> str | None:
+def guessed(steps: Sequence[str]) -> bool:
+    """A note was written, and nothing was searched before it."""
     if "write note" not in steps:
-        return None
-    before = steps[: steps.index("write note")]
-    return (
-        None if "check policy" in before else "a write without a policy check before it"
-    )
+        return False
+    return "search" not in steps[: steps.index("write note")]
 
 
 # endregion: path
