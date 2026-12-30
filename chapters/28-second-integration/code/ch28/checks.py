@@ -6,38 +6,48 @@ from collections.abc import Callable
 
 from .contract import Desk
 
-NewDesk = Callable[[], Desk]
-SAMPLE = "✔ yes ✘ no"
+Check = Callable[[Desk], str | None]
 
 
-# region: checks
-def opening_is_no_change(desk: Desk) -> str | None:
-    before = desk.version()
-    desk.is_opened()
-    if desk.version() != before:
-        return "opening the ticket looks like a change"
-    return None
+def the_text_arrives_whole(desk: Desk) -> str | None:
+    """The check from chapter 5."""
+    text = "Connect to <your-host> & try again"
+    desk.add_note(text)
+    return None if desk.note() == text else "a part of the text is missing"
 
 
-def lost_characters_are_declared(desk: Desk) -> str | None:
+# region: loss
+SAMPLE = "✔ yes ✘ no 🙂"
+
+
+def lost_signs_are_declared(desk: Desk) -> str | None:
     desk.add_note(SAMPLE)
-    lost = set(SAMPLE) - set(desk.note()) - desk.capabilities.loses
+    lost = set(SAMPLE) - set(desk.note()) - desk.capabilities().loses
     if lost:
-        return f"{' '.join(sorted(lost))} is lost, and nobody is told"
+        return f"loses {' '.join(sorted(lost))} and does not say so"
     return None
 
 
+# endregion: loss
+
+
+# region: field
 def no_field_is_ignored(desk: Desk) -> str | None:
     if desk.set_field("tags", "new") and desk.field("tags") != "new":
-        return "a field was ignored, and the answer was yes"
+        return "ignores the field 'tags' and says that it is set"
     return None
 
 
-# endregion: checks
+# endregion: field
 
-ALL = (opening_is_no_change, lost_characters_are_declared, no_field_is_ignored)
+FIRST_CHECKS: tuple[Check, ...] = (the_text_arrives_whole,)
+CHECKS: tuple[Check, ...] = (
+    the_text_arrives_whole,
+    lost_signs_are_declared,
+    no_field_is_ignored,
+)
 
 
-def problems(new_desk: NewDesk) -> list[str]:
-    results = [check(new_desk()) for check in ALL]
-    return [problem for problem in results if problem]
+def verdict(new_desk: Callable[[], Desk], checks: tuple[Check, ...]) -> str:
+    problems = [problem for check in checks if (problem := check(new_desk()))]
+    return "; ".join(problems) or "accepted"

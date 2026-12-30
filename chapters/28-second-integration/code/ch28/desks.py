@@ -1,90 +1,101 @@
-"""Two invented helpdesks with one ticket each, before and after the repair."""
+"""Connectors for three invented helpdesks, before and after the new question.
+
+The helpdesks are stand-ins, and what they lose is built in. This file proves nothing
+about a real helpdesk.
+"""
 
 from __future__ import annotations
-
-import hashlib
 
 from .contract import Capabilities
 
 
-class FirstDesk:
-    """Each write changes the version. Opening the ticket does not."""
+class FakeHelpdesk:
+    """One ticket in memory. Some signs disappear, and there is no error."""
 
-    capabilities = Capabilities()
+    def __init__(self, drops: str = "", fields: tuple[str, ...] = ("status",)) -> None:
+        self._drops = drops
+        self.fields = dict.fromkeys(fields, "")
+        self.note = ""
 
-    def __init__(self) -> None:
-        self._fields = {"status": "open"}
-        self._note = ""
-        self._writes = 0
-
-    def version(self) -> str:
-        return str(self._writes)
-
-    def add_note(self, text: str) -> None:
-        self._note = text
-        self._writes += 1
-
-    def note(self) -> str:
-        return self._note
-
-    def set_field(self, name: str, value: str) -> bool:
-        if name in self._fields:
-            self._fields[name] = value
-            self._writes += 1
-        return True
-
-    def field(self, name: str) -> str | None:
-        return self._fields.get(name)
-
-    def is_opened(self) -> None:
-        pass
+    def post(self, text: str) -> None:
+        self.note = "".join(sign for sign in text if sign not in self._drops)
 
 
-class RepairedFirstDesk(FirstDesk):
-    def set_field(self, name: str, value: str) -> bool:
-        return name in self._fields and super().set_field(name, value)
+class Connector:
+    """What the three connectors have in common."""
 
+    def __init__(self, helpdesk: FakeHelpdesk) -> None:
+        self._helpdesk = helpdesk
 
-class SecondDesk:
-    """Opening the ticket changes its time. Some characters disappear."""
-
-    capabilities = Capabilities()
-
-    def __init__(self) -> None:
-        self._fields = {"status": "open"}
-        self._note = ""
-        self._time = 0
-
-    def version(self) -> str:
-        return str(self._time)
+    def capabilities(self) -> Capabilities:
+        return Capabilities()
 
     def add_note(self, text: str) -> None:
-        self._note = "".join(sign for sign in text if sign not in "✔✘")
+        self._helpdesk.post(text)
 
     def note(self) -> str:
-        return self._note
+        return self._helpdesk.note
 
     def set_field(self, name: str, value: str) -> bool:
-        if name not in self._fields:
+        if name not in self._helpdesk.fields:
             return False
-        self._fields[name] = value
-        self._time += 1
+        self._helpdesk.fields[name] = value
         return True
 
     def field(self, name: str) -> str | None:
-        return self._fields.get(name)
-
-    def is_opened(self) -> None:
-        self._time += 1
+        return self._helpdesk.fields.get(name)
 
 
-# region: repaired
-class RepairedSecondDesk(SecondDesk):
-    capabilities = Capabilities(loses=frozenset("✔✘"))
+# region: alpha
+class FirstAlphaDesk(Connector):
+    """The helpdesk of Mara's team. Smiling faces disappear."""
 
-    def version(self) -> str:
-        content = repr((sorted(self._fields.items()), self._note))
-        return hashlib.sha256(content.encode()).hexdigest()
+    def __init__(self) -> None:
+        super().__init__(FakeHelpdesk(drops="🙂", fields=("status", "tags")))
+        self.log: list[str] = []
+
+    def add_note(self, text: str) -> None:
+        self._helpdesk.post(text)
+        if self._helpdesk.note != text:
+            self.log.append("stored, but changed")
 
 
-# endregion: repaired
+# endregion: alpha
+
+
+class FirstGammaDesk(Connector):
+    """The helpdesk of the third team. It has no tags."""
+
+    def __init__(self) -> None:
+        super().__init__(FakeHelpdesk())
+
+    def set_field(self, name: str, value: str) -> bool:
+        if name in self._helpdesk.fields:
+            self._helpdesk.fields[name] = value
+        return True
+
+
+class FirstDeltaDesk(Connector):
+    """The new helpdesk of Ines's team. The two marks disappear."""
+
+    def __init__(self) -> None:
+        super().__init__(FakeHelpdesk(drops="✔✘"))
+
+
+class AlphaDesk(FirstAlphaDesk):
+    def capabilities(self) -> Capabilities:
+        return Capabilities(loses=frozenset("🙂"))
+
+
+class GammaDesk(FirstGammaDesk):
+    def set_field(self, name: str, value: str) -> bool:
+        return name in self._helpdesk.fields and super().set_field(name, value)
+
+
+# region: delta
+class DeltaDesk(FirstDeltaDesk):
+    def capabilities(self) -> Capabilities:
+        return Capabilities(loses=frozenset("✔✘"))
+
+
+# endregion: delta
