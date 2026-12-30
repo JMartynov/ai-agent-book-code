@@ -22,6 +22,7 @@ class Progress:
     done: list[str] = field(default_factory=list)
 
 
+# region: worker
 @dataclass
 class Worker:
     calls_left: int
@@ -33,6 +34,9 @@ class Worker:
             return self.service.call()
         except (ConnectionError, TimeoutError):
             return None  # the call may have cost something
+
+
+# endregion: worker
 
 
 # region: careful
