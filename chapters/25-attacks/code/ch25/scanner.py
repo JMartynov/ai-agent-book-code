@@ -1,13 +1,8 @@
-"""Two searches for a version number, such as "version 3.2". Both count their steps."""
+"""Two ways to take the comments out of a page. Both count their steps."""
 
 from __future__ import annotations
 
-import re
-from collections.abc import Iterator
-
-WORD = "version"
-BOUND = 64
-NUMBER = re.compile(r"(?<!\d)\d{1,4}\.\d")  # bounded, so it cannot get slow
+START, END = "<!--", "-->"
 
 
 class Steps:
@@ -15,34 +10,44 @@ class Steps:
         self.count = 0
 
 
-def _starts(text: str) -> Iterator[int]:
-    at = text.find(WORD)
-    while at >= 0:
-        yield at + len(WORD)
-        at = text.find(WORD, at + 1)
-
-
-def _number_at(text: str, at: int) -> bool:
-    return NUMBER.match(text, at) is not None
-
-
-# region: scan
-def find_first(text: str, steps: Steps) -> int | None:
-    for start in _starts(text):
-        for at in range(start, len(text)):  # up to the end of the text
-            steps.count += 1
-            if _number_at(text, at):
-                return at
+def _end_of(text: str, at: int, steps: Steps) -> int | None:
+    """The place behind the next END, one character after the other."""
+    for i in range(at, len(text)):
+        steps.count += 1
+        if text.startswith(END, i):
+            return i + len(END)
     return None
 
 
-def find_second(text: str, steps: Steps) -> int | None:
-    for start in _starts(text):
-        for at in range(start, min(start + BOUND, len(text))):
-            steps.count += 1
-            if _number_at(text, at):
-                return at
-    return None
+# region: first
+def clean_first(text: str, steps: Steps) -> str:
+    kept: list[str] = []
+    at = 0
+    while (start := text.find(START, at)) >= 0:
+        end = _end_of(text, start + len(START), steps)
+        if end is None:  # no comment, so keep it and try the next START
+            end = start + len(START)
+            kept.append(text[at:end])
+        else:
+            kept.append(text[at:start])
+        at = end
+    return "".join(kept) + text[at:]
 
 
-# endregion: scan
+# endregion: first
+
+
+# region: second
+def clean_second(text: str, steps: Steps) -> str:
+    kept: list[str] = []
+    at = 0
+    while (start := text.find(START, at)) >= 0:
+        end = _end_of(text, start + len(START), steps)
+        if end is None:  # no END for this one, so none for a later one
+            return "".join(kept) + text[at:start]
+        kept.append(text[at:start])
+        at = end
+    return "".join(kept) + text[at:]
+
+
+# endregion: second
