@@ -82,8 +82,8 @@ def think(parts: Parts, seen: Ticket, articles: dict[str, str]) -> str:
     if not parts.ai_is_on():
         return f"AI is off. {listed}"
     try:
-        question = prompt.build(seen, articles, parts.memory.about(seen.customer))
-        answer = check(parts.model.answer(question), articles)
+        request = prompt.build(seen, articles, parts.memory.about(seen.customer))
+        answer = check(parts.model.answer(request), articles)
     except (ModelDown, BadAnswer) as problem:
         return f"No draft ({type(problem).__name__}), a person decides. {listed}"
     if why := policy.needs_a_person(answer.text):

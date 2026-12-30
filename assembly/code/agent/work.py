@@ -1,6 +1,7 @@
 """Chapter 14: the queue. A broken ticket is set aside, and an outage stops the work.
 
-An error that nobody knows stops the work, too: a developer has to look at it.
+An error that nobody knows stops the work, too: a developer has to look at it. Only an
+error during the write does not, because the ledger searches for the note then.
 Different from chapter 14: no circuit breaker, and only one switch, for the model.
 """
 
