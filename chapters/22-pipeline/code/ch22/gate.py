@@ -1,10 +1,11 @@
-"""Two ways to decide whether a build is good."""
+"""Three gates. Each one turns the results of a run into one verdict."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from .results import Result
+from ch22.results import Result
+from ch22.rules import Rules
 
 
 # region: first
@@ -17,19 +18,42 @@ def first(results: Sequence[Result]) -> str:
 
 
 # region: second
-def second(
-    results: Sequence[Result], expected: Sequence[str], may_skip: Mapping[str, str]
-) -> str:
-    bad = [r.name for r in results if r.state not in ("passed", "skipped")]
+def second(results: Sequence[Result], may_skip: Mapping[str, str]) -> str:
+    return verdict(results, without_reason(results, may_skip))
+
+
+def without_reason(results: Sequence[Result], may_skip: Mapping[str, str]) -> list[str]:
+    return [
+        f"{result.name} ({result.reason})"
+        for result in results
+        if result.state == "skipped" and may_skip.get(result.name) != result.reason
+    ]
+
+
+def verdict(results: Sequence[Result], unchecked: Sequence[str]) -> str:
+    states = [result.state for result in results]
+    bad = [r for r in results if r.state not in ("passed", "skipped")]
     if bad:
-        return f"stop: {', '.join(bad)}"
-    done = {r.name for r in results if r.state == "passed"}
-    skipped = [r for r in results if r.state == "skipped" and r.reason]
-    done |= {r.name for r in skipped if may_skip.get(r.name) == r.reason}
-    missing = [name for name in expected if name not in done]
-    if not expected:
-        return "not checked: nobody wrote down what to expect"
-    return f"not checked: {', '.join(missing)}" if missing else "green"
+        return "stop: " + ", ".join(f"{r.name} ({r.reason})" for r in bad)
+    if "passed" not in states:
+        unchecked = [*unchecked, "no test has passed"]
+    return f"not checked: {', '.join(unchecked)}" if unchecked else "green"
 
 
 # endregion: second
+
+
+# region: third
+def third(results: Sequence[Result], rules: Rules) -> str:
+    unchecked = without_reason(results, rules.may_skip)
+    return verdict(results, unchecked + off_the_list(results, rules.expected))
+
+
+def off_the_list(results: Sequence[Result], expected: Sequence[str]) -> list[str]:
+    reported = [result.name for result in results]
+    gone = [f"{name} (no result)" for name in expected if name not in reported]
+    new = [f"{name} (not on the list)" for name in reported if name not in expected]
+    return gone + new
+
+
+# endregion: third

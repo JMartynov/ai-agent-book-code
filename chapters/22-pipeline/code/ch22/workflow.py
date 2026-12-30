@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,6 @@ class Step:
 class Workflow:
     steps: tuple[Step, ...]
     rights: str = "read"
-    required: frozenset[str] = field(default_factory=frozenset)
 
 
 PINNED = re.compile(r"@[0-9a-f]{40}$")
@@ -46,11 +45,3 @@ def problems(workflow: Workflow) -> list[str]:
 
 
 # endregion: problems
-
-
-# region: weaker
-def weaker(before: Workflow, after: Workflow) -> list[str]:
-    return sorted(before.required - after.required)
-
-
-# endregion: weaker
