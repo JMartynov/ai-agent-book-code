@@ -1,15 +1,26 @@
-"""One example for each part, and all of them pass."""
+"""Tests with examples, one part after the other. All of them pass."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from ch16.connector import Desk, add_note
-from ch16.rule import new_mask
 from ch16.tools import NOW
 
-
 # region: examples
-def rule_works() -> bool:
-    return new_mask("Order 123456 is late") == "Order [order] is late"
+EXAMPLES = {
+    "Order 123456 is late": "Order [order] is late",
+    "123456 is late": "[order] is late",
+    "Please check 123456": "Please check [order]",
+    "Is 123456 newer than 654321": "Is [order] newer than [order]",
+}
+
+
+def rule_works(rule: Callable[[str], str]) -> bool:
+    return all(rule(text) == expected for text, expected in EXAMPLES.items())
+
+
+# endregion: examples
 
 
 def connector_works() -> bool:
@@ -17,7 +28,4 @@ def connector_works() -> bool:
 
 
 def tools_work() -> bool:
-    return "add_note(ticket_id, text)" in NOW
-
-
-# endregion: examples
+    return "write_note(topic, text)" in NOW

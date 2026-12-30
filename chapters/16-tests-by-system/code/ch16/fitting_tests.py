@@ -11,7 +11,7 @@ from ch16.tools import Tools
 
 Rule = Callable[[str], str]
 # region: texts
-PIECES = ["123456", "Order", "late", " ", " ", ".", ",", "x"]
+PIECES = ["123456", "443", "Order", "late", " ", " ", ".", ",", "x"]
 
 
 def random_texts(count: int, seed: int) -> list[str]:
@@ -25,16 +25,31 @@ def difference(old: Rule, new: Rule, texts: list[str]) -> str | None:
     return min(found, key=len, default=None)
 
 
-def leak(rule: Rule, texts: list[str]) -> str | None:
-    found = [text for text in texts if re.search(r"[0-9]{6}", rule(text))]
-    return min(found, key=len, default=None)
+# endregion: texts
 
 
 def hits(rule: Rule, texts: list[str]) -> int:
     return sum(rule(text) != text for text in texts)
 
 
-# endregion: texts
+# region: always
+def leak(rule: Rule, texts: list[str]) -> str | None:
+    """The shortest text in which a number stays visible."""
+    found = [text for text in texts if re.search(r"[0-9]{6}", rule(text))]
+    return min(found, key=len, default=None)
+
+
+def damage(rule: Rule, texts: list[str]) -> str | None:
+    """The shortest text that loses more than its order numbers."""
+    found = [text for text in texts if rest(rule(text)) != rest(text)]
+    return min(found, key=len, default=None)
+
+
+def rest(text: str) -> str:
+    return re.sub(r"\[order\]|[0-9]{6,}", "", text)
+
+
+# endregion: always
 
 
 # region: connector
