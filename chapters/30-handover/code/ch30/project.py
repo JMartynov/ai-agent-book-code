@@ -30,7 +30,7 @@ def on_your_last_day() -> Project:
         "RUNBOOK.md": OLD_RUNBOOK,
         "AGENTS.md": "The core imports no connector.",
         "LIMITS.md": "Promises in other words can pass.",
-        "SIGNS.md": "Somebody looks at the six signs every Monday.",
+        "SIGNS.md": "Somebody looks at the six signs.",
         "core.py": 'import json\nSWITCH = "model"\nTEAMS = ("Alpha", "Gamma", "Delta")'
         '\nSTOP_WRITING = "writing"',
         "switches.json": '{"model": true, "writing": true}',

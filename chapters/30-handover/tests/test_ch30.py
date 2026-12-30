@@ -155,31 +155,31 @@ def test_a_connector_in_the_core_is_found() -> None:
 
 
 def test_a_sentence_without_a_check_is_only_believed() -> None:
-    claim = Claim("Promises in other words", "LIMITS.md", "Mara", SOON)
+    claim = Claim("Promises in other words can pass.", "LIMITS.md", "Mara", SOON)
 
     assert state(claim, on_your_last_day(), DAY) == "believed"
 
 
 def test_a_believed_sentence_comes_back_on_its_date() -> None:
-    claim = Claim("Promises in other words", "LIMITS.md", "Mara", DAY)
+    claim = Claim("Promises in other words can pass.", "LIMITS.md", "Mara", DAY)
 
     assert state(claim, on_your_last_day(), DAY) == "look again"
 
 
 def test_a_sentence_without_an_owner_is_reported() -> None:
-    claim = Claim("looks at the six signs", "SIGNS.md", "", SOON)
+    claim = Claim("Somebody looks at the six signs.", "SIGNS.md", "", SOON)
 
     assert state(claim, on_your_last_day(), DAY) == "no owner"
 
 
 def test_a_sentence_that_was_deleted_is_reported() -> None:
-    claim = Claim("looks at the seven signs", "SIGNS.md", "Kim", SOON)
+    claim = Claim("Somebody looks at the seven signs.", "SIGNS.md", "Kim", SOON)
 
     assert state(claim, on_your_last_day(), DAY) == "not in the file"
 
 
 def test_a_sentence_in_a_file_that_was_deleted_is_reported() -> None:
-    claim = Claim("looks at the six signs", "SIGNS.md", "Kim", SOON)
+    claim = Claim("Somebody looks at the six signs.", "SIGNS.md", "Kim", SOON)
 
     assert state(claim, {}, DAY) == "not in the file"
 

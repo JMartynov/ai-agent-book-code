@@ -16,7 +16,7 @@ def main() -> None:
     for claim in CLAIMS:
         found = state(claim, project, THURSDAY)
         stop = "stops the build" if stops_the_build(found) else ""
-        line = f"{claim.file:<11}{claim.text:<27}{found:<12}{stop}"
+        line = f"{claim.file:<11}{claim.text:<35}{found:<12}{stop}"
         print(line.rstrip())
 
 

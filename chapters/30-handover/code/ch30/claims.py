@@ -59,6 +59,7 @@ def runbook_names_exist(project: Project) -> bool:
 
 
 def core_imports_no_connector(project: Project) -> bool:
+    """Simplified: a real test reads the imports, also those inside a function."""
     return re.search(r"^(?:import|from) .*connector", project["core.py"], re.M) is None
 
 
@@ -71,6 +72,6 @@ CLAIMS = (
     Claim(
         "imports no connector", "AGENTS.md", "Kim", SPRING, core_imports_no_connector
     ),
-    Claim("Promises in other words", "LIMITS.md", "Mara", WINTER),
-    Claim("looks at the six signs", "SIGNS.md", "", SPRING),
+    Claim("Promises in other words can pass.", "LIMITS.md", "Mara", WINTER),
+    Claim("Somebody looks at the six signs.", "SIGNS.md", "", SPRING),
 )
