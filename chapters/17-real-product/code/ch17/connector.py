@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from ch17.desks import Emulator
+from ch17.desks import Desk
 
 
-# region: connector
-def add_note_v1(desk: Emulator, mark: str, text: str) -> str:
+# region: first
+def add_note_v1(desk: Desk, mark: str, text: str) -> str:
     for _ in range(2):
         desk.add_note(mark, text)
         if desk.find_note(mark) == text:
@@ -14,7 +14,11 @@ def add_note_v1(desk: Emulator, mark: str, text: str) -> str:
     return "failed"
 
 
-def add_note_v2(desk: Emulator, mark: str, text: str) -> str:
+# endregion: first
+
+
+# region: second
+def add_note_v2(desk: Desk, mark: str, text: str) -> str:
     desk.add_note(mark, text)
     found = desk.find_note(mark)
     if found is None:
@@ -22,4 +26,4 @@ def add_note_v2(desk: Emulator, mark: str, text: str) -> str:
     return "stored" if found == text else "stored, but changed"
 
 
-# endregion: connector
+# endregion: second

@@ -1,11 +1,23 @@
-"""An emulator, and a stand-in for the real product in two versions."""
+"""An emulator, and two stand-ins for the real product.
+
+No real helpdesk is used here. ``Product`` plays the real one, and its differences
+are built in. So this file proves nothing about any helpdesk.
+"""
 
 from __future__ import annotations
 
+from typing import Protocol
 
-# region: desks
+
+class Desk(Protocol):
+    def add_note(self, mark: str, text: str) -> None: ...
+
+    def find_note(self, mark: str) -> str | None: ...
+
+
+# region: emulator
 class Emulator:
-    """What we believe about the product."""
+    """What we believe about the helpdesk."""
 
     def __init__(self) -> None:
         self.notes: list[tuple[str, str]] = []
@@ -21,19 +33,34 @@ class Emulator:
         return found[-1] if found else None
 
 
+# endregion: emulator
+
+
+# region: product
 class Product(Emulator):
-    """What the product does: it drops most picture signs, without an error."""
+    """Plays the real helpdesk. It changes a text, and gives no error."""
 
     def stored(self, text: str) -> str:
-        # most picture signs have a number from 0x10000 on
-        return "".join(sign for sign in text if ord(sign) < 0x10000)
+        # most emoji have a number from 0x10000 on
+        return "".join(sign for sign in text if ord(sign) < 0x10000).rstrip()
 
 
-class OldProduct(Product):
-    """The version before: it also cuts long texts."""
+class NextProduct(Product):
+    """The next version of the helpdesk: it also cuts long texts."""
 
     def stored(self, text: str) -> str:
         return super().stored(text)[:200]
 
 
-# endregion: desks
+# endregion: product
+
+
+# region: taught
+class TaughtEmulator(Emulator):
+    """Has learned from the real helpdesk that emoji disappear."""
+
+    def stored(self, text: str) -> str:
+        return "".join(sign for sign in text if ord(sign) < 0x10000)
+
+
+# endregion: taught
