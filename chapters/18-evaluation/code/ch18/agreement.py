@@ -48,9 +48,10 @@ def kappa(cases: Sequence[Case], judge: Judge) -> float:
 def may_still_miss(found: int) -> float:
     """The share it may miss in general, after all of ``found`` bad answers were found.
 
-    A judge with this share of misses would still find all of them 5 times in 100.
+    The upper end of the usual 95 percent interval. A judge with this share of misses
+    would still find all of them in 2.5 of 100 tests.
     """
-    return 1 - pow(0.05, 1 / found)
+    return 1 - pow(0.025, 1 / found)
 
 
 def at_most(found: int, total: int, share: float) -> float:

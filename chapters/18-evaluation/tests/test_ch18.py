@@ -118,9 +118,9 @@ def test_one_more_sentence_costs_another_good_answer() -> None:
     assert not stricter_judge(LOG_FILES.ticket, LOG_FILES.answer)
 
 
-def test_ten_of_ten_can_still_mean_a_quarter_missed() -> None:
-    assert may_still_miss(10) == pytest.approx(0.26, abs=0.005)
-    assert may_still_miss(30) == pytest.approx(0.095, abs=0.005)
+def test_ten_of_ten_can_still_mean_31_percent_missed() -> None:
+    assert may_still_miss(10) == pytest.approx(0.31, abs=0.005)
+    assert may_still_miss(30) == pytest.approx(0.12, abs=0.005)
 
 
 def test_seven_of_ten_fits_a_judge_that_finds_35_percent() -> None:
