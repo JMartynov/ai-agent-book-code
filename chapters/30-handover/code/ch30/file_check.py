@@ -1,4 +1,4 @@
-"""The wrong first check: are all documents there?"""
+"""The wrong first check: is every page there?"""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import re
 
 from .project import Project
 
-REQUIRED = ("README.md", "RUNBOOK.md", "DECISIONS.md")
+REQUIRED = ("README.md", "RUNBOOK.md", "LIMITS.md")
 
 
 # region: files

@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
-from .project import Project, settings
+from .project import Project, agent_writes, follow_the_runbook
 
 
 # region: claim
@@ -27,26 +27,50 @@ def state(claim: Claim, project: Project, today: date) -> str:
         return "false"
     if not claim.owner:
         return "no owner"
-    if claim.is_true is None and today >= claim.look_again:
-        return "look again"
-    return "true" if claim.is_true is not None else "believed"
+    if claim.is_true is not None:
+        return "true"
+    return "look again" if today >= claim.look_again else "believed"
 
 
 # endregion: claim
 
 
-# region: checks
+def stops_the_build(state: str) -> bool:
+    """A date must not stop the work of somebody else."""
+    return state in {"not in the file", "false", "no owner"}
+
+
+# region: steps
+def runbook_stops_the_agent(project: Project) -> bool:
+    trial = dict(project)  # a test system, and never the real one
+    if not agent_writes(trial):
+        return False  # nothing to stop, so this proves nothing
+    follow_the_runbook(trial)
+    return not agent_writes(trial)
+
+
+# endregion: steps
+
+
 def runbook_names_exist(project: Project) -> bool:
+    """The weaker check, for a page whose steps nobody can run in a test."""
     names = re.findall(r"Set `(\w+)`", project["RUNBOOK.md"])
-    return bool(names) and set(names) <= set(settings(project))
+    return bool(names) and all(f'"{n}"' in project["core.py"] for n in names)
 
 
-def nothing_is_built(project: Project) -> bool:
-    return "test_core.py" not in project
+def core_imports_no_connector(project: Project) -> bool:
+    return re.search(r"^(?:import|from) .*connector", project["core.py"], re.M) is None
 
 
-def core_knows_no_connector(project: Project) -> bool:
-    return "connector" not in project["core.py"]
-
-
-# endregion: checks
+SPRING, WINTER = date(2028, 3, 1), date(2027, 12, 1)
+STEPS = Claim(
+    "These steps switch it off", "RUNBOOK.md", "Kim", SPRING, runbook_stops_the_agent
+)
+CLAIMS = (
+    STEPS,
+    Claim(
+        "imports no connector", "AGENTS.md", "Kim", SPRING, core_imports_no_connector
+    ),
+    Claim("Promises in other words", "LIMITS.md", "Mara", WINTER),
+    Claim("looks at the six signs", "SIGNS.md", "", SPRING),
+)
