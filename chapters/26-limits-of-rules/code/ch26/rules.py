@@ -1,4 +1,4 @@
-"""Three patterns, used in two ways. They find words, not meaning."""
+"""Three patterns, used in three ways. They find words, not meaning."""
 
 from __future__ import annotations
 
