@@ -1,46 +1,60 @@
-"""Chapter 14: the queue. A broken ticket is set aside, and the next one goes on."""
+"""Chapter 14: the queue. A broken ticket is set aside, and an outage stops the work.
+
+An error that nobody knows stops the work, too: a developer has to look at it.
+Different from chapter 14: no circuit breaker, and only one switch, for the model.
+"""
 
 from __future__ import annotations
-
-from collections import Counter
-from dataclasses import dataclass, field
-from itertools import count
 
 from .desk import ProcessDied
 from .ledger import Written
 from .run import Run
-from .wire import FAILED, Parts, handle
+from .wire import STOPPED, UNREADABLE, Parts, handle
 
 ATTEMPTS = 3
+SET_ASIDE = "set aside after three attempts"
 
 
-@dataclass
-class Report:
-    runs: list[Run] = field(default_factory=list)
-    for_people: list[str] = field(default_factory=list)
-
-
-# region: work
-def work(parts: Parts) -> Report:
-    report, failures = Report(), Counter[str]()
-    queue, numbers = parts.desk.events, count(1)
+def work(parts: Parts) -> None:
+    queue = parts.desk.events
     while queue:
         event = queue[0]  # it stays in the queue until its run has ended
-        run = Run(f"run-{next(numbers)}", event.ticket)
+        if parts.starts[event.id] == ATTEMPTS:
+            tell(parts.people, f"{event.id}: {SET_ASIDE}")
+            parts.stopped = ""
+            queue.popleft()
+            continue
+        parts.starts[event.id] += 1  # before the run, so that a crash counts, too
+        run = Run(f"run-{len(parts.runs) + 1}", event.ticket)
+        parts.runs.append(run)
+        outcome = handle(parts, event, run)
+        if outcome.startswith(STOPPED):
+            parts.starts[event.id] -= 1  # it is not the fault of this ticket
+            if outcome != parts.stopped:  # the same stop gives one message
+                parts.operators.append(f"{outcome} at {event.ticket}")
+            parts.stopped = outcome
+            return  # everything waits
+        parts.stopped = ""
+        if outcome in (UNREADABLE, Written.ASK_A_PERSON):
+            tell(parts.people, f"{event.id}: {outcome}")
+        if outcome == UNREADABLE:
+            queue.rotate(-1)  # try again after the other tickets
+        else:
+            del parts.starts[event.id]  # the same report may come again
+            queue.popleft()
+
+
+def tell(people: list[str], text: str) -> None:
+    """The same message only once."""
+    if text not in people:
+        people.append(text)
+
+
+def keep_running(parts: Parts) -> None:
+    """Plays the computer, which starts the program again after a crash."""
+    while True:
         try:
-            report.runs.append(handle(parts, event, run))
+            work(parts)
+            return
         except ProcessDied:
-            run.outcome = FAILED  # the program starts again and finds the event
-        if run.outcome.startswith(FAILED):
-            failures[event.message] += 1
-            if failures[event.message] < ATTEMPTS:
-                queue.rotate(-1)  # try again after the other tickets
-                continue
-            report.for_people.append(event.ticket)
-        elif run.outcome == Written.ASK_A_PERSON:
-            report.for_people.append(event.ticket)
-        queue.popleft()
-    return report
-
-
-# endregion: work
+            continue

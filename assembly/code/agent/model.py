@@ -17,7 +17,8 @@ def nothing() -> None:
 
 @dataclass
 class ScriptedModel:
-    source: str = "KB-1"
+    text: str = "Please reset your password on the login page."
+    source: str = "KB-38"
     down: bool = False
     meanwhile: Callable[[], None] = nothing
     prompts: list[str] = field(default_factory=list)
@@ -27,5 +28,4 @@ class ScriptedModel:
         self.meanwhile()
         if self.down:
             raise ModelDown
-        text = "Please reset the password."
-        return json.dumps({"text": text, "source": self.source})
+        return json.dumps({"text": self.text, "source": self.source})

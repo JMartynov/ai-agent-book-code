@@ -44,7 +44,7 @@ python -m ch01.demo
 | 13 | [Other people are writing too](chapters/13-concurrency) | `uv run --directory chapters/13-concurrency/code python -m ch13.before`<br>`uv run --directory chapters/13-concurrency/code python -m ch13.stale`<br>`uv run --directory chapters/13-concurrency/code python -m ch13.gap`<br>`uv run --directory chapters/13-concurrency/code python -m ch13.loop`<br>`uv run --directory chapters/13-concurrency/code python -m ch13.after`<br>`uv run --directory chapters/13-concurrency/code python -m ch13.demo` |
 | 14 | [Degrade on purpose](chapters/14-degradation) | `uv run --directory chapters/14-degradation/code python -m ch14.demo` |
 | 15 | [What should an agent remember?](chapters/15-memory) | `uv run --directory chapters/15-memory/code python -m ch15.before`<br>`uv run --directory chapters/15-memory/code python -m ch15.after`<br>`uv run --directory chapters/15-memory/code python -m ch15.demo` |
-| Interlude | [One ticket through the whole system](assembly) | `uv run --directory assembly/code python -m agent.demo` |
+| Interlude | [One ticket through the whole system](assembly) | `uv run --directory assembly/code python -m agent.before`<br>`uv run --directory assembly/code python -m agent.names`<br>`uv run --directory assembly/code python -m agent.after`<br>`uv run --directory assembly/code python -m agent.demo` |
 | 16 | [Let the failure choose the test](chapters/16-tests-by-system) | `uv run --directory chapters/16-tests-by-system/code python -m ch16.demo` |
 | 17 | [Ask the real product](chapters/17-real-product) | `uv run --directory chapters/17-real-product/code python -m ch17.demo` |
 | 18 | [Test something that varies](chapters/18-evaluation) | `uv run --directory chapters/18-evaluation/code python -m ch18.demo` |

@@ -1,4 +1,4 @@
-"""Chapter 7: the states of a run. Every run ends in a record."""
+"""Chapter 7: the states of a run. A run without an outcome was stopped by a crash."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ class State(StrEnum):
     DECIDE = "Decide"
     WRITE = "Write"
     RECORD = "Record"
+    DONE = "Done"
 
 
 ALLOWED = {
@@ -19,7 +20,8 @@ ALLOWED = {
     State.INVESTIGATE: {State.DECIDE, State.RECORD},
     State.DECIDE: {State.WRITE, State.RECORD},
     State.WRITE: {State.RECORD},
-    State.RECORD: set[State](),
+    State.RECORD: {State.DONE},
+    State.DONE: set[State](),
 }
 
 
@@ -34,3 +36,8 @@ class Run:
         if target not in ALLOWED[self.path[-1]]:
             raise RuntimeError(f"{self.path[-1]} -> {target} is not allowed")
         self.path.append(target)
+
+    def close(self, outcome: str) -> None:
+        self.go(State.RECORD)
+        self.outcome = outcome
+        self.go(State.DONE)

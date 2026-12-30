@@ -1,19 +1,36 @@
-"""Chapter 15: facts with an origin. The memory is off by default."""
+"""Chapter 15: sentences with a source and an end. The memory is off by default.
+
+Different from chapter 15: every sentence counts as not checked, and nothing is deleted.
+"""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date
+
+
+@dataclass(frozen=True)
+class Sentence:
+    text: str
+    source: str
+    ends: date
 
 
 @dataclass
 class Memory:
     on: bool = False
-    _facts: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
+    today: Callable[[], date] = date.today
+    _sentences: dict[str, list[Sentence]] = field(default_factory=dict)
 
-    def add(self, org: str, fact: str, origin: str) -> None:
-        self._facts.setdefault(org, []).append((fact, origin))
+    def add(self, customer: str, sentence: Sentence) -> None:
+        self._sentences.setdefault(customer, []).append(sentence)
 
-    def about(self, org: str) -> list[str]:
+    def about(self, customer: str) -> list[str]:
         if not self.on:
             return []
-        return [f"{fact} (says: {who})" for fact, who in self._facts.get(org, [])]
+        return [
+            f"not checked, from {sentence.source}: {sentence.text}"
+            for sentence in self._sentences.get(customer, [])
+            if self.today() < sentence.ends
+        ]
