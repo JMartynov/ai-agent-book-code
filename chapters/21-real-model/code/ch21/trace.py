@@ -1,4 +1,4 @@
-"""A trace that can hold numbers and short names, but no text of a customer."""
+"""A trace of a run with a real customer: numbers and short names, and no sentences."""
 
 from __future__ import annotations
 

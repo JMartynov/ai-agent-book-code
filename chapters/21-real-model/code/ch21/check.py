@@ -1,19 +1,26 @@
-"""Two ways to find out whether a customer has got a reply."""
+"""Two ways to find out whether each message of a customer has got its draft."""
 
 from __future__ import annotations
 
-from .play import Result
+from collections.abc import Sequence
+
+from ch21.play import Result
 
 
-# region: check
 def by_own_report(result: Result) -> bool:
-    return "written the reply" in result.says
+    return "written the draft" in result.says
 
 
-def by_state(result: Result) -> bool:
-    asked = [m for m in result.stored if m.who == "customer"]
-    replies = [m for m in result.stored if m.who == "agent" and m.text.strip()]
-    return len(replies) == len(asked) > 0
+# region: state
+def by_state(result: Result, expected: Sequence[str]) -> bool:
+    """`expected` has "draft" or "no draft" for each message of the customer."""
+    found: list[str] = []
+    for message in result.stored:
+        if message.who == "customer":
+            found.append("no draft")
+        elif message.text.strip():
+            found[-1] = "draft"
+    return found == list(expected)
 
 
-# endregion: check
+# endregion: state

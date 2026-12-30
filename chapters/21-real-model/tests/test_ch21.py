@@ -1,100 +1,142 @@
-"""What the example of chapter 21 promises."""
+"""Chapter 21: a script repeats its author, and a saved run keeps the surprise."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 
 import pytest
-from ch21 import gates
 from ch21.check import by_own_report, by_state
-from ch21.models import Different, Forgetful, Short
-from ch21.play import Answer, Message, play
-from ch21.saved import OldRun, Saved, Setup, part, replay
+from ch21.gates import first_gate, second_gate
+from ch21.models import CUSTOMER, FORGETFUL, STAND_IN, TEST_SCRIPT, Script
+from ch21.play import SETUP, Answer, Message, Request, Setup, play
+from ch21.saved import NotSaved, Recorder, Replay
 from ch21.trace import Trace
+from ch21.whose_words import BOTH, INVOICE, SIGN_IN
 
-LOGIN = "I cannot log in since this morning."
-THANKS = "Thank you, that worked! Where do I find the release notes?"
-TOOL = part("read_ticket", "Reads one ticket.")
-ARTICLE = part("article-7", "Reset the password.")
-SETUP = Setup("model-1", "Answer briefly.", (TOOL,), (ARTICLE,))
-SAVED = Saved(
-    "2026-12-23",
-    SETUP.fingerprint(),
-    (LOGIN, THANKS),
-    (Different().answer(1), Different().answer(2)),
-)
+LOGIN, THANKS = CUSTOMER
+
+# The first gate
 
 
-def test_one_round_does_not_show_the_defect() -> None:
-    result = play(Different(), gates.first, [LOGIN])
+def test_the_test_script_does_not_show_the_mistake() -> None:
+    result = play(TEST_SCRIPT, first_gate, CUSTOMER)
 
-    assert result.stopped_in is None
-
-
-def test_the_short_script_does_not_show_the_defect() -> None:
-    result = play(Short(), gates.first, [LOGIN, THANKS])
-
-    assert result.stopped_in is None
+    assert result.topics == ["sign-in", "sign-in"]
 
 
-def test_our_own_reply_stops_the_second_round() -> None:
-    result = play(Different(), gates.first, [LOGIN, THANKS])
+def test_other_words_stop_the_second_round() -> None:
+    result = play(STAND_IN, first_gate, CUSTOMER)
 
-    assert result.stopped_in == 2
-
-
-def test_our_own_reply_lowers_the_risk_of_the_first_gate() -> None:
-    conversation = [
-        Message("customer", "Where is my invoice?"),
-        Message("agent", "Please log in. You find it behind the login page."),
-        Message("customer", "I do not see it."),
-    ]
-
-    assert gates.first(conversation) == "LOW"
+    assert result.topics == ["sign-in", "invoice"]
 
 
-def test_our_own_reply_cannot_lower_the_risk_of_the_second_gate() -> None:
-    conversation = [
-        Message("customer", "Where is my invoice?"),
-        Message("agent", "Please log in. You find it behind the login page."),
-        Message("customer", "I do not see it."),
-    ]
+def test_one_round_does_not_show_the_mistake() -> None:
+    result = play(STAND_IN, first_gate, [LOGIN])
 
-    assert gates.second(conversation) == "MEDIUM"
+    assert result.topics == ["sign-in"]
 
 
-def test_the_second_gate_ignores_our_own_words() -> None:
-    result = play(Different(), gates.second, [LOGIN, THANKS])
-
-    assert result.stopped_in is None
+def test_our_own_words_hide_a_question_about_an_invoice() -> None:
+    assert first_gate(INVOICE) == "sign-in"
 
 
-def test_a_risky_word_of_the_customer_still_stops() -> None:
-    result = play(Short(), gates.second, ["Where is my invoice?"])
-
-    assert result.stopped_in == 1
+def test_a_vote_of_words_hides_an_invoice_in_one_message() -> None:
+    assert first_gate(BOTH) == "sign-in"
 
 
-def test_a_saved_run_shows_the_defect_without_a_model() -> None:
-    result = replay(SAVED, SETUP, gates.first)
+def test_a_word_that_is_repeated_counts_once() -> None:
+    talk = [Message("customer", "Log in, log in. Where is my invoice?")]
 
-    assert result.stopped_in == 2
+    assert first_gate(talk) == "invoice"
 
 
-@pytest.mark.parametrize(
-    "now",
-    [
-        replace(SETUP, model="model-2"),
-        replace(SETUP, prompt="Answer in detail."),
-        replace(SETUP, tools=(TOOL, part("search", "Searches."))),
-        replace(SETUP, articles=(part("article-7", "New text."),)),
-        replace(SETUP, settings=("effort: high",)),
-    ],
-    ids=["model", "prompt", "tools", "articles", "settings"],
-)
-def test_a_run_with_a_different_setup_is_not_replayed(now: Setup) -> None:
-    with pytest.raises(OldRun):
-        replay(SAVED, now, gates.second)
+# The repaired gate
+
+
+def test_the_repaired_gate_ignores_our_own_words() -> None:
+    result = play(STAND_IN, second_gate, CUSTOMER)
+
+    assert result.topics == ["sign-in", "sign-in"]
+
+
+def test_our_own_words_cannot_hide_an_invoice_from_the_repaired_gate() -> None:
+    assert second_gate(INVOICE) == "invoice"
+
+
+def test_one_word_about_an_invoice_is_enough_for_the_repaired_gate() -> None:
+    assert second_gate(BOTH) == "invoice"
+
+
+def test_our_answer_below_the_mail_of_a_customer_cannot_hide_an_invoice() -> None:
+    quoted = replace(INVOICE[2], text=f"I do not see it.\n> {INVOICE[1].text}")
+
+    assert second_gate([*INVOICE[:2], quoted]) == "invoice"
+
+
+def test_the_repaired_gate_still_stops_a_question_about_an_invoice() -> None:
+    result = play(TEST_SCRIPT, second_gate, ["Where is my invoice?"])
+
+    assert result.topics == ["invoice"]
+
+
+def test_our_answer_below_the_mail_of_a_customer_can_still_stop() -> None:
+    quoted = replace(SIGN_IN[2], text=f"{THANKS}\n> {SIGN_IN[1].text}")
+
+    assert second_gate([*SIGN_IN[:2], quoted]) == "invoice"
+
+
+def test_a_conversation_without_a_known_word_goes_to_a_person() -> None:
+    result = play(TEST_SCRIPT, second_gate, ["It is slow today.", LOGIN])
+
+    assert result.topics == ["unknown"]
+
+
+# The stored state
+
+
+def test_the_model_says_that_it_has_written_a_draft() -> None:
+    result = play(FORGETFUL, second_gate, [LOGIN])
+
+    assert by_own_report(result) is True
+
+
+def test_the_stored_state_shows_that_there_is_no_draft() -> None:
+    result = play(FORGETFUL, second_gate, [LOGIN])
+
+    assert by_state(result, ["draft"]) is False
+
+
+def test_an_empty_draft_is_no_draft() -> None:
+    result = play(Script(" "), second_gate, [LOGIN])
+
+    assert by_state(result, ["draft"]) is False
+
+
+def test_a_draft_that_is_missing_in_round_two_is_noticed() -> None:
+    result = play(Script("Sign in again.", None), second_gate, CUSTOMER)
+
+    assert by_state(result, ["draft", "draft"]) is False
+
+
+def test_two_drafts_for_two_messages_are_complete() -> None:
+    result = play(STAND_IN, second_gate, CUSTOMER)
+
+    assert by_state(result, ["draft", "draft"]) is True
+
+
+def test_no_draft_is_right_for_a_question_about_an_invoice() -> None:
+    result = play(TEST_SCRIPT, second_gate, ["Where is my invoice?"])
+
+    assert by_state(result, ["no draft"]) is True
+
+
+def test_a_draft_about_an_invoice_is_noticed() -> None:
+    result = play(TEST_SCRIPT, first_gate, [BOTH[0].text])
+
+    assert by_state(result, ["no draft"]) is False
+
+
+# The saved run
 
 
 class Counting:
@@ -102,57 +144,85 @@ class Counting:
 
     asked = 0
 
-    def answer(self, round_: int) -> Answer:
+    def answer(self, request: Request) -> Answer:
         self.asked += 1
-        return Answer("Please log in.", "Done.")
+        return STAND_IN.answer(request)
 
 
-def test_a_stopped_round_does_not_ask_the_model() -> None:
+def recorded() -> Replay:
+    run = Recorder(STAND_IN)
+    play(run, second_gate, CUSTOMER)
+    return Replay(run.saved)
+
+
+def test_a_saved_run_shows_the_mistake_without_a_model() -> None:
+    result = play(recorded(), first_gate, CUSTOMER)
+
+    assert result.topics == ["sign-in", "invoice"]
+
+
+def test_a_saved_run_gives_the_same_result() -> None:
+    result = play(recorded(), second_gate, CUSTOMER)
+
+    assert result == play(STAND_IN, second_gate, CUSTOMER)
+
+
+def test_a_replay_does_not_ask_the_model() -> None:
     model = Counting()
+    run = Recorder(model)
+    play(run, second_gate, CUSTOMER)
 
-    play(model, gates.second, ["Where is my invoice?"])
+    play(Replay(run.saved), second_gate, CUSTOMER)
 
-    assert model.asked == 0
-
-
-def test_a_missing_answer_is_not_invented() -> None:
-    saved = replace(SAVED, answers=(Answer("Please log in again.", "Done."),))
-
-    with pytest.raises(OldRun):
-        replay(saved, SETUP, gates.second)
+    assert model.asked == 2
 
 
-def test_the_report_of_the_model_hides_a_missing_reply() -> None:
-    result = play(Forgetful(), gates.second, [LOGIN])
+def test_a_stopped_round_has_no_saved_answer() -> None:
+    run = Recorder(STAND_IN)
+    play(run, first_gate, CUSTOMER)
 
-    assert by_own_report(result) is True
-
-
-def test_the_stored_state_shows_a_missing_reply() -> None:
-    result = play(Forgetful(), gates.second, [LOGIN])
-
-    assert by_state(result) is False
+    with pytest.raises(NotSaved):
+        play(Replay(run.saved), second_gate, CUSTOMER)
 
 
-def test_a_reply_that_is_missing_in_round_two_is_noticed() -> None:
-    forgets = replace(SAVED, answers=(Answer("Log in again.", ""), Answer(None, "")))
-
-    result = play(forgets, gates.second, [LOGIN, THANKS])
-
-    assert by_state(result) is False
-
-
-def test_an_empty_reply_is_not_a_reply() -> None:
-    empty = replace(SAVED, answers=(Answer(" ", "I have written the reply."),))
-
-    assert by_state(play(empty, gates.second, [LOGIN])) is False
-
-
-def test_a_new_text_under_the_same_name_is_a_different_part() -> None:
-    assert part("article-7", "old text") != part("article-7", "new text")
+@pytest.mark.parametrize(
+    "now",
+    [
+        replace(SETUP, model="model-2"),
+        replace(SETUP, prompt="Be friendly."),
+        replace(SETUP, tools=("search: finds approved articles",)),
+    ],
+    ids=["model", "prompt", "tools"],
+)
+def test_a_new_setup_needs_a_new_run(now: Setup) -> None:
+    with pytest.raises(NotSaved):
+        play(recorded(), second_gate, CUSTOMER, now)
 
 
-def test_a_trace_refuses_the_text_of_a_customer() -> None:
+def test_another_word_of_the_customer_needs_a_new_run() -> None:
+    with pytest.raises(NotSaved):
+        play(recorded(), second_gate, ["I cannot log in since yesterday."])
+
+
+def test_another_draft_in_round_one_needs_a_new_run() -> None:
+    ours = Message("us", "Please wait.")
+    changed = (SIGN_IN[0], ours, SIGN_IN[2])
+
+    with pytest.raises(NotSaved):
+        recorded().answer(Request(SETUP, changed))
+
+
+def test_the_same_words_from_somebody_else_need_a_new_run() -> None:
+    changed = (replace(SIGN_IN[0], who="us"), *SIGN_IN[1:])
+
+    with pytest.raises(NotSaved):
+        recorded().answer(Request(SETUP, changed))
+
+
+# The trace of a run with a real customer
+
+
+def test_a_trace_refuses_a_sentence() -> None:
     trace = Trace()
 
     trace.add("model", LOGIN)
@@ -163,7 +233,7 @@ def test_a_trace_refuses_the_text_of_a_customer() -> None:
 def test_a_trace_refuses_a_name_that_is_not_listed() -> None:
     trace = Trace()
 
-    trace.add("customer", "Mara")
+    trace.add("customer", "Birch")
 
     assert (trace.values, trace.refused) == ({}, 1)
 

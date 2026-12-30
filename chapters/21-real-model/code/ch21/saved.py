@@ -1,63 +1,47 @@
-"""One saved conversation, and a replay that refuses when the setup has changed."""
+"""Keeps each answer of a real run, and plays the run again without a model."""
 
 from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 
-from .play import Answer, Gate, Result, play
-
-
-def part(name: str, text: str) -> str:
-    """A name and a hash, so that a changed text is a different part."""
-    return f"{name}:{hashlib.sha256(text.encode()).hexdigest()[:12]}"
+from ch21.play import Answer, Model, Request
 
 
-# region: setup
-@dataclass(frozen=True)
-class Setup:
-    """What the model was asked with, apart from the conversation itself."""
-
-    model: str
-    prompt: str
-    tools: tuple[str, ...]  # each one as a name and a hash of its text
-    articles: tuple[str, ...]
-    settings: tuple[str, ...] = ()
-
-    def fingerprint(self) -> str:
-        text = json.dumps(asdict(self), sort_keys=True)
-        return hashlib.sha256(text.encode()).hexdigest()
+# region: saved
+def key(request: Request) -> str:
+    text = json.dumps(asdict(request), sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
-# endregion: setup
+class Recorder:
+    """Asks the model, and keeps each answer under its request."""
+
+    def __init__(self, model: Model) -> None:
+        self.model = model
+        self.saved: dict[str, Answer] = {}
+
+    def answer(self, request: Request) -> Answer:
+        answer = self.model.answer(request)
+        self.saved[key(request)] = answer
+        return answer
 
 
-class OldRun(Exception):
-    """The saved run was made with a different setup."""
+class Replay:
+    """Gives the saved answers, and never a guess."""
+
+    def __init__(self, saved: dict[str, Answer]) -> None:
+        self.saved = saved
+
+    def answer(self, request: Request) -> Answer:
+        if key(request) not in self.saved:
+            raise NotSaved("the model was never asked this")
+        return self.saved[key(request)]
 
 
-@dataclass(frozen=True)
-class Saved:
-    recorded_on: str
-    fingerprint: str
-    customer: Sequence[str]
-    answers: Sequence[Answer]
-
-    def answer(self, round_: int) -> Answer:
-        if round_ > len(self.answers):
-            raise OldRun(f"no saved answer for round {round_}")
-        return self.answers[round_ - 1]
+# endregion: saved
 
 
-# region: replay
-def replay(saved: Saved, now: Setup, gate: Gate) -> Result:
-    if saved.fingerprint != now.fingerprint():
-        raise OldRun(
-            f"the run of {saved.recorded_on} had a different setup: record again"
-        )
-    return play(saved, gate, saved.customer)
-
-
-# endregion: replay
+class NotSaved(Exception):
+    """The request is new, so only a real model can answer it."""

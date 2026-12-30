@@ -1,1 +1,1 @@
-"""Chapter 21: a script agrees with you, and a real model does not."""
+"""Chapter 21: a script says what its author has imagined, and a real model does not."""
