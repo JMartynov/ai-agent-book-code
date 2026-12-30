@@ -8,7 +8,6 @@ from datetime import date, timedelta
 from ch15.places import Place
 from ch15.trust import Text, summarise
 
-KEYS = frozenset({"language", "platform", "edition"})
 LIFE = timedelta(days=30)
 
 
@@ -23,32 +22,56 @@ class Note:
     ends: date
 
 
-# region: facts
-class Facts:
-    def __init__(self) -> None:
-        self.values: dict[tuple[str, str], str] = {}
-
-    def remember(self, customer: str, key: str, value: str) -> None:
-        if key not in KEYS:
-            raise NotListed(key)
-        self.values[customer, key] = value
-
-    def get(self, customer: str, key: str, live: str | None) -> str | None:
-        return live if live is not None else self.values.get((customer, key))
+@dataclass(frozen=True)
+class Fact:
+    value: str
+    source: str
+    checked: date
+    ends: date
 
 
-# endregion: facts
+# region: remember
+ALLOWED = {
+    "platform": {"Windows", "Linux"},
+    "language": {"English", "German"},
+}
+Facts = dict[tuple[str, str], Fact]
+
+
+def remember(facts: Facts, customer: str, key: str, fact: Fact) -> None:
+    if fact.value not in ALLOWED.get(key, set()):
+        raise NotListed(key)
+    facts[customer, key] = fact
+
+
+# endregion: remember
+
+
+# region: get
+def get(facts: Facts, customer: str, key: str, live: str | None, today: date) -> str:
+    if live is not None:
+        return live
+    fact = facts.get((customer, key))
+    if fact is None or today >= fact.ends:
+        return "unknown"
+    return f"{fact.value} (from {fact.source}, checked on {fact.checked})"
+
+
+# endregion: get
 
 
 # region: clean
 def clean(places: list[Place], customer: str) -> list[str]:
-    """Returns the places that still hold something."""
+    """Returns the places that are not surely empty."""
+    left = []
     for place in places:
         try:
             place.erase(customer)
+            if place.holds(customer):
+                left.append(place.name)
         except OSError:
-            continue  # the search below reports it
-    return [place.name for place in places if place.holds(customer)]
+            left.append(place.name)
+    return left
 
 
 # endregion: clean
@@ -58,7 +81,7 @@ class Memory:
     def __init__(self, places: list[Place]) -> None:
         self.places = places
         self.table, *self.others = places
-        self.facts = Facts()
+        self.facts: Facts = {}
 
     def remember(self, customer: str, parts: list[Text], today: date) -> None:
         note = Note(customer, summarise(parts), today + LIFE)
@@ -72,6 +95,5 @@ class Memory:
         return [note.content for note in mine if today < note.ends]
 
     def forget(self, customer: str) -> list[str]:
-        old = self.facts.values
-        self.facts.values = {k: v for k, v in old.items() if k[0] != customer}
+        self.facts = {k: v for k, v in self.facts.items() if k[0] != customer}
         return clean(self.places, customer)
