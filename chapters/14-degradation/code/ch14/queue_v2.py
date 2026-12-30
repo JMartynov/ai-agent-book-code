@@ -1,22 +1,26 @@
-"""Second version: each loss takes one layer away, never the whole queue."""
+"""Second version: set a broken ticket aside, and keep the facts without a model."""
 
 from __future__ import annotations
 
 from collections import Counter, deque
-from collections.abc import Callable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable
 
 from ch14.breaker import Breaker
+from ch14.desk import Desk
 from ch14.facts import BadTicket, Ticket, facts
 from ch14.model import Model, ModelDown
 
 ATTEMPTS = 3
+Suggest = Callable[[Ticket, str], str]
 
 
-@dataclass
-class Result:
-    notes: dict[str, str] = field(default_factory=dict)
-    aside: list[str] = field(default_factory=list)
+class Queue:
+    """In memory only. A real queue must survive a restart."""
+
+    def __init__(self, ids: Iterable[str]) -> None:
+        self.waiting = deque(ids)
+        self.failed: Counter[str] = Counter()
+        self.aside: list[str] = []
 
 
 # region: note
@@ -37,25 +41,22 @@ def note(text: str, known: str, model: Model, breaker: Breaker, ai: bool) -> str
 
 
 # region: work
-def work(
-    tickets: list[Ticket], model: Model, breaker: Breaker, ai: Callable[[], bool]
-) -> Result:
-    result = Result()
-    queue = deque(tickets)
-    failed: Counter[str] = Counter()
-    while queue:
-        ticket = queue.popleft()
+def work(queue: Queue, desk: Desk, suggest: Suggest) -> None:
+    while queue.waiting:
+        id = queue.waiting[0]
         try:
+            ticket = desk.read(id)
             known = facts(ticket)
         except BadTicket:
-            failed[ticket.id] += 1
-            if failed[ticket.id] < ATTEMPTS:
-                queue.append(ticket)
+            queue.waiting.popleft()
+            queue.failed[id] += 1
+            if queue.failed[id] < ATTEMPTS:
+                queue.waiting.append(id)  # the others go first
             else:
-                result.aside.append(ticket.id)
+                queue.aside.append(id)
             continue
-        result.notes[ticket.id] = note(ticket.text, known, model, breaker, ai())
-    return result
+        desk.add_note(id, suggest(ticket, known))
+        queue.waiting.popleft()
 
 
 # endregion: work

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-NOW = datetime(2026, 5, 4, 12, 0)
+NOW = datetime(2026, 5, 8, 12, 0)  # a Friday
 ARTICLES = {"login": "Reset your password", "export": "Export large tables"}
 
 
@@ -21,12 +21,12 @@ class Ticket:
 
 
 TICKETS = [
-    Ticket("T1", "2026-05-04 11:00", "My login fails."),
+    Ticket("T1", "2026-05-08 11:00", "My login fails."),
     Ticket("T2", "yesterday", "The export stops halfway."),
-    Ticket("T3", "2026-05-04 09:00", "The export is empty."),
-    Ticket("T4", "2026-05-04 08:00", "Another login problem."),
-    Ticket("T5", "2026-05-03 12:00", "No login since yesterday."),
-    Ticket("T6", "2026-05-04 07:00", "The export is slow."),
+    Ticket("T3", "2026-05-08 09:00", "The export is empty."),
+    Ticket("T4", "2026-05-08 08:00", "Another login problem."),
+    Ticket("T5", "2026-05-07 12:00", "No login since yesterday."),
+    Ticket("T6", "2026-05-08 07:00", "The export is slow."),
 ]
 
 
