@@ -16,16 +16,16 @@ def key(request: Request) -> str:
 
 
 class Recorder:
-    """Asks the model, and keeps each answer under its request."""
+    """Asks the model only what it was never asked, and keeps each answer."""
 
     def __init__(self, model: Model) -> None:
         self.model = model
         self.saved: dict[str, Answer] = {}
 
     def answer(self, request: Request) -> Answer:
-        answer = self.model.answer(request)
-        self.saved[key(request)] = answer
-        return answer
+        if key(request) not in self.saved:
+            self.saved[key(request)] = self.model.answer(request)
+        return self.saved[key(request)]
 
 
 class Replay:

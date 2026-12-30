@@ -177,6 +177,16 @@ def test_a_replay_does_not_ask_the_model() -> None:
     assert model.asked == 2
 
 
+def test_a_second_real_run_keeps_the_answer_of_round_one() -> None:
+    model = Counting()
+    run = Recorder(model)
+    play(run, first_gate, CUSTOMER)
+
+    play(run, second_gate, CUSTOMER)
+
+    assert model.asked == 2
+
+
 def test_a_stopped_round_has_no_saved_answer() -> None:
     run = Recorder(STAND_IN)
     play(run, first_gate, CUSTOMER)

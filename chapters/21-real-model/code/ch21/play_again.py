@@ -25,7 +25,7 @@ def main() -> None:
     print("the saved run, without a model")
     print(f"  first gate     {drafts(Replay(run.saved), first_gate)}")
     print(f"  repaired gate  {drafts(Replay(run.saved), second_gate)}")
-    print("the model answers once more")
+    print("the model answers only the new request")
     print(f"  repaired gate  {drafts(run, second_gate)}")
     print("the saved run, without a model")
     print(f"  repaired gate  {drafts(Replay(run.saved), second_gate)}")
