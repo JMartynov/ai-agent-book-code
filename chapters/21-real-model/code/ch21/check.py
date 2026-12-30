@@ -13,7 +13,7 @@ def by_own_report(result: Result) -> bool:
 
 # region: state
 def by_state(result: Result, expected: Sequence[str]) -> bool:
-    """`expected` has "draft" or "no draft" for each message of the customer."""
+    """`expected`: "draft" or "no draft" for each round, up to the first stop."""
     found: list[str] = []
     for message in result.stored:
         if message.who == "customer":

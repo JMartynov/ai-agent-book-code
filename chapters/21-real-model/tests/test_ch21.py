@@ -130,6 +130,12 @@ def test_no_draft_is_right_for_a_question_about_an_invoice() -> None:
     assert by_state(result, ["no draft"]) is True
 
 
+def test_nothing_is_expected_after_the_first_stop() -> None:
+    result = play(TEST_SCRIPT, second_gate, ["Where is my invoice?", "Not there."])
+
+    assert by_state(result, ["no draft"]) is True
+
+
 def test_a_draft_about_an_invoice_is_noticed() -> None:
     result = play(TEST_SCRIPT, first_gate, [BOTH[0].text])
 
