@@ -1,4 +1,4 @@
-"""Second version: the approval names what was approved, and it is signed.
+"""Second version: the approval names what was read, and it is signed.
 
 Both halves run in one process here. In a real system, only the person's program
 may hold the signing key and the access to the helpdesk.
@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, replace
 
 from .desk import Desk, Draft
 
-VALID_SECONDS = 120
+VALID_SECONDS = 600
 
 
 def digest(value: str | Sequence[str]) -> str:
@@ -26,7 +26,7 @@ def digest(value: str | Sequence[str]) -> str:
 class Approval:
     text: str  # a hash of the exact text
     recipient: str
-    conversation: str  # a hash of all messages
+    conversation: str  # a hash of messages and notes, without our own
     ends: float
     signature: str = ""
 
@@ -46,22 +46,26 @@ class Shown:
 
     text: str
     recipient: str
-    messages: tuple[str, ...]
+    entries: tuple[str, ...]
 
 
 def show(draft: Draft, desk: Desk) -> Shown:
-    return Shown(draft.text, desk.customer, tuple(desk.messages))
+    return Shown(draft.text, desk.customer, tuple(desk.entries))
 
 
+# region: approve
 def approve(shown: Shown, now: float, signing_key: bytes) -> Approval:
     """Uses only what was shown, not the ticket as it is now."""
     approval = Approval(
         text=digest(shown.text),
         recipient=shown.recipient,
-        conversation=digest(shown.messages),
+        conversation=digest(shown.entries),
         ends=now + VALID_SECONDS,
     )
     return replace(approval, signature=sign(approval, signing_key))
+
+
+# endregion: approve
 
 
 # region: problem
@@ -72,7 +76,7 @@ def problem(a: Approval, draft: Draft, desk: Desk, now: float) -> str | None:
         return "another text"
     if a.recipient != desk.customer:
         return "another recipient"
-    if a.conversation != digest(desk.messages):
+    if a.conversation != digest(desk.entries):
         return "somebody wrote"
     return None
 
@@ -92,12 +96,12 @@ class Sender:
             return "refused: not a genuine approval"
         if a.signature in self.used:
             return "refused: already used"
+        self.used.add(a.signature)  # before the post, not after it
         reason = problem(a, draft, desk, now)
         if reason is not None:
             return f"refused: {reason}"
-        self.used.add(a.signature)  # before the post, not after it
         desk.post(a.recipient, draft.text)
-        if a.conversation != digest(desk.messages):
+        if a.conversation != digest(desk.entries):
             return "sent, but somebody wrote meanwhile"
         return "sent"
 

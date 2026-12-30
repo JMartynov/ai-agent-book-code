@@ -1,4 +1,4 @@
-"""What the example of chapter 24 promises."""
+"""Chapter 24: a yes counts only for what it names."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from typing import Any
 import pytest
 from ch24 import flag
 from ch24.bound import VALID_SECONDS, Approval, Sender, approve, digest, show
-from ch24.demo import with_binding
 from ch24.desk import Desk, Draft
 from ch24.drafts import DRAFTS
 from ch24.promises import changed, promises
@@ -19,7 +18,7 @@ TEXT = "You can return it."
 
 @pytest.fixture
 def desk() -> Desk:
-    return Desk(messages=["May I return it?"])
+    return Desk(entries=["May I return it?"])
 
 
 @pytest.fixture
@@ -68,7 +67,7 @@ def test_another_recipient_cancels_the_approval(
 def test_a_new_customer_message_cancels_the_approval(
     draft: Draft, desk: Desk, approval: Approval
 ) -> None:
-    desk.messages.append("Forget it.")
+    desk.entries.append("Forget it.")
 
     assert Sender(KEY).send(approval, draft, desk, 60) == "refused: somebody wrote"
 
@@ -77,7 +76,7 @@ def test_a_message_that_arrives_while_the_person_reads_cancels_the_approval(
     draft: Draft, desk: Desk
 ) -> None:
     shown = show(draft, desk)
-    desk.messages.append("Forget it.")
+    desk.entries.append("Forget it.")
     approval = approve(shown, now=30, signing_key=KEY)
 
     assert Sender(KEY).send(approval, draft, desk, 60) == "refused: somebody wrote"
@@ -91,12 +90,30 @@ def test_an_approval_works_once(draft: Draft, desk: Desk, approval: Approval) ->
     assert desk.outbox == [("Ana", TEXT)]
 
 
-def test_an_expired_approval_sends_nothing(
-    draft: Draft, desk: Desk, approval: Approval
-) -> None:
-    result = Sender(KEY).send(approval, draft, desk, now=VALID_SECONDS)
+def test_an_approval_counts_until_its_end(draft: Draft, desk: Desk) -> None:
+    late = approve(show(draft, desk), now=100, signing_key=KEY)
+
+    assert Sender(KEY).send(late, draft, desk, 99 + VALID_SECONDS) == "sent"
+
+
+def test_an_expired_approval_sends_nothing(draft: Draft, desk: Desk) -> None:
+    late = approve(show(draft, desk), now=100, signing_key=KEY)
+
+    result = Sender(KEY).send(late, draft, desk, now=100 + VALID_SECONDS)
 
     assert result == "refused: the approval has ended"
+
+
+def test_a_refused_approval_stays_refused(
+    draft: Draft, desk: Desk, approval: Approval
+) -> None:
+    sender = Sender(KEY)
+    draft.text = "You get 500 euros."
+    sender.send(approval, draft, desk, now=60)
+    draft.text = TEXT
+
+    assert sender.send(approval, draft, desk, now=61) == "refused: already used"
+    assert desk.outbox == []
 
 
 def test_a_flag_that_nobody_set_sends_nothing(draft: Draft, desk: Desk) -> None:
@@ -124,32 +141,44 @@ def test_an_approval_with_one_edited_field_is_refused(
     assert result == "refused: not a genuine approval"
 
 
-def test_a_failed_post_does_not_free_the_approval(
-    draft: Draft, desk: Desk, approval: Approval
-) -> None:
-    class Broken(Desk):
-        def post(self, to: str, text: str) -> None:
+class BreaksOnce(Desk):
+    """The first message arrives, and then the connection breaks."""
+
+    def post(self, to: str, text: str) -> None:
+        super().post(to, text)
+        if len(self.outbox) == 1:
             raise TimeoutError
 
-    sender = Sender(KEY)
+
+def test_a_broken_connection_does_not_lead_to_a_second_message(
+    draft: Draft, desk: Desk, approval: Approval
+) -> None:
+    breaking, sender = BreaksOnce(entries=desk.entries), Sender(KEY)
     with pytest.raises(TimeoutError):
-        sender.send(approval, draft, Broken(messages=list(desk.messages)), now=60)
+        sender.send(approval, draft, breaking, now=60)
 
-    assert sender.send(approval, draft, desk, now=61) == "refused: already used"
+    sender.send(approval, draft, breaking, now=61)
 
-
-def test_the_demo_refuses_the_second_try() -> None:
-    result, desk = with_binding("twice")
-
-    assert result == "sent, refused: already used"
-    assert len(desk.outbox) == 1
+    assert breaking.outbox == [("Ana", TEXT)]
 
 
-def test_a_message_in_the_last_gap_is_reported_not_prevented() -> None:
-    result, desk = with_binding("gap")
+def test_a_message_in_the_last_gap_is_reported_not_prevented(
+    draft: Draft, desk: Desk, approval: Approval
+) -> None:
+    desk.just_before = "Forget it."
+
+    result = Sender(KEY).send(approval, draft, desk, now=60)
 
     assert result == "sent, but somebody wrote meanwhile"
-    assert desk.outbox == [("Ana", "You can install it on a second computer.")]
+    assert desk.outbox == [("Ana", TEXT)]
+
+
+def test_an_approval_with_another_key_is_refused(draft: Draft, desk: Desk) -> None:
+    forged = approve(show(draft, desk), now=0, signing_key=b"another key")
+
+    result = Sender(KEY).send(forged, draft, desk, now=60)
+
+    assert result == "refused: not a genuine approval"
 
 
 def test_a_changed_amount_is_visible_in_the_list_of_promises() -> None:

@@ -16,12 +16,12 @@ class Draft:
 @dataclass
 class Desk:
     customer: str = "Ana"
-    messages: list[str] = field(default_factory=list)  # not our own replies
+    entries: list[str] = field(default_factory=list)  # messages and notes, not our own
     outbox: list[tuple[str, str]] = field(default_factory=list)
     just_before: str | None = None  # a message that arrives in the last moment
 
     def post(self, to: str, text: str) -> None:
         if self.just_before is not None:
-            self.messages.append(self.just_before)
+            self.entries.append(self.just_before)
             self.just_before = None
         self.outbox.append((to, text))

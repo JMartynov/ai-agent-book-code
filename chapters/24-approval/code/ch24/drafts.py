@@ -1,4 +1,4 @@
-"""Twelve short replies for exercise 5. Three of them contradict the article.
+"""Twelve short replies for a side note. Three of them contradict the article.
 
 ``python -m ch24.drafts`` shows the replies, ``python -m ch24.drafts list`` adds
 the list of promises below each one.
@@ -36,7 +36,7 @@ DRAFTS = (
     "14 days, so you are still in time.",
     "Hello Jun, for a team of this size I would take two licences. One licence "
     "works on 3 computers, and you have six.",
-    "Hello Kim, the installation on the desktop, the laptop and the machine at "
+    "Hello Kai, the installation on the desktop, the laptop and the machine at "
     "home is fine. One licence works on 5 computers.",
     "Hello Lea, the trial can't be extended by us. It ends after 30 days, but all "
     "your settings are kept.",

@@ -1,1 +1,1 @@
-"""Chapter 24: an approval protects only the things that it names."""
+"""Chapter 24: a yes counts only for what it names."""
