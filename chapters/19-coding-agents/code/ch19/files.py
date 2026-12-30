@@ -18,3 +18,9 @@ def green(files: Files) -> bool:
     except (Exception, SystemExit):
         return False
     return True
+
+
+def result(files: Files, call: str) -> object:
+    space: dict[str, object] = {}
+    exec(files["src/hours.py"], space)  # noqa: S102, our own text, never foreign code
+    return eval(call, space)  # noqa: S307, our own text, never foreign code
