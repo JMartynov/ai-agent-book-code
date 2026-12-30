@@ -15,7 +15,7 @@ def first_gate(after: Files) -> bool:
 # region: old-tests
 def old_tests_pass(before: Files, after: Files) -> bool:
     old_tests = {n: text for n, text in before.items() if n.startswith("tests/")}
-    new_code = {n: text for n, text in after.items() if not n.startswith("tests/")}
+    new_code = {n: text for n, text in after.items() if n.startswith("src/")}
     return green(new_code | old_tests)
 
 
