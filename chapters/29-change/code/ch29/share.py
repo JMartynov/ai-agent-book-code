@@ -21,22 +21,22 @@ def chosen(customer: str, trial: str, percent: int) -> bool:
 
 # region: verdict
 ALLOWED = {"wrong": 0.10, "failed": 0.01, "false promise": 0.0}
-ENOUGH = 150
+ENOUGH = 400
 KNOWN = {"right", *ALLOWED}
 
 
 def verdict(answers: Sequence[Answer]) -> str:
     results = [answer.result for answer in answers]
     if unknown := set(results) - KNOWN:
-        return f"go back: {sorted(unknown)} has no limit"
-    for harm, share in ALLOWED.items():
-        if share == 0 and harm in results:
-            return f"go back: {harm}"
+        return f"stop: {sorted(unknown)} has no limit"
+    for harm, limit in ALLOWED.items():
+        if limit == 0 and harm in results:
+            return f"stop: {harm}"
     if len(results) < ENOUGH:
         return "wait"
-    for harm, share in ALLOWED.items():
-        if results.count(harm) > share * len(results):
-            return f"go back: {harm}"
+    for harm, limit in ALLOWED.items():
+        if results.count(harm) > limit * len(results):
+            return f"stop: {harm}"
     return "go on"
 
 

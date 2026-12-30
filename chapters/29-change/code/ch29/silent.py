@@ -10,7 +10,7 @@ from .stream import Agent, Answer, Ticket
 
 @dataclass
 class Desk:
-    sent: list[Answer] = field(default_factory=list)
+    written: list[Answer] = field(default_factory=list)
 
 
 # region: silent
@@ -31,12 +31,12 @@ def silent_run(
 ) -> list[Answer]:
     unheard = []
     for ticket in tickets:
-        answer = old.handle(ticket)  # the customer comes first
+        answer = old.handle(ticket)  # the real work comes first
         if answer is not None:
-            desk.sent.append(answer)
+            desk.written.append(answer)
         try:
             answer = new.handle(ticket)
-        except Exception:  # the silent version may fail, and nobody waits for it
+        except Exception:  # the silent version may fail
             answer = Answer(ticket.number, "failed")
         if answer is not None:
             unheard.append(answer)

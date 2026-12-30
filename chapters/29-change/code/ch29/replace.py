@@ -4,16 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from .stream import Agent, Ticket
+from .stream import Agent, Ticket, count
 
 
 # region: replace
-def count(agent: Agent, tickets: Sequence[Ticket], result: str) -> int:
-    return sum(agent(ticket).result == result for ticket in tickets)
-
-
-def choose(old: Agent, new: Agent, test_set: Sequence[Ticket]) -> Agent:
-    better = count(new, test_set, "right") > count(old, test_set, "right")
+def choose(old: Agent, new: Agent, saved: Sequence[Ticket]) -> Agent:
+    better = count(new, saved, "right") > count(old, saved, "right")
     return new if better else old
 
 

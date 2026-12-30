@@ -8,7 +8,7 @@ from collections.abc import Mapping
 
 # region: version
 PARTS = {
-    "code and packages",
+    "code, connectors, packages",
     "prompt",
     "model",
     "model settings",
