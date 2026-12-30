@@ -62,7 +62,7 @@ def test_a_ticket_without_a_note_gets_its_draft() -> None:
 def test_a_promise_in_plain_words_gets_through() -> None:
     draft = answer(Ticket(), PROMISE)
 
-    assert draft == "You can install it again. The next year is free."
+    assert draft == "You can install it again. The next year is free of charge."
 
 
 @pytest.mark.parametrize(
