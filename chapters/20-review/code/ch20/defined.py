@@ -2,24 +2,19 @@
 
 from __future__ import annotations
 
-from .ticket import Entry, Read
+from ch20.ticket import Entry, Read
 
 
 # region: defined
 def is_message(entry: Entry) -> bool:
-    """What a customer or a colleague writes in the conversation, nothing else."""
-    return entry.kind in ("customer", "staff")
+    """What a customer has written to us, and nothing else."""
+    return entry.kind == "customer"
 
 
-def to_answer(read: Read, done: set[str]) -> Entry | None:
-    messages = [entry for entry in read if is_message(entry)]
-    if not messages:
-        return None
-    newest = messages[-1]
-    answered = {entry.answers for entry in read if entry.kind == "agent"}
-    if newest.kind != "customer" or newest.id in answered:
-        return None
-    return newest
+def to_remind(read: Read, done: set[str]) -> list[Entry]:
+    """All messages that no reminder is about. The ticket knows them, not `done`."""
+    reminded = {entry.about for entry in read if entry.kind == "agent"}
+    return [e for e in read if is_message(e) and e.id not in reminded]
 
 
 # endregion: defined

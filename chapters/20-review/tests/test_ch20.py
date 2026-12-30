@@ -2,121 +2,201 @@
 
 from __future__ import annotations
 
-from ch20 import defined, first, patched
+from ch20 import after, before, defined, first
+from ch20.compare import differences
 from ch20.findings import Finding, next_step
+from ch20.patched import repair_1, repair_2
 from ch20.ticket import (
     CHECKED,
-    HIDDEN_REPLY,
-    INTERNAL_NOTE,
-    LATE_REPLY,
+    LIMIT,
+    PUBLIC,
     QUESTION,
-    SHORTENED,
-    STAFF_ANSWER,
+    REMINDER,
+    SECOND,
+    SITUATIONS,
     play,
 )
 
 NONE: frozenset[str] = frozenset()
 
-# Three versions
+CUT = SITUATIONS["a long text gets cut"]
+NOTE_AFTER = SITUATIONS["colleague's note, after reminder"]
+SECOND_BEFORE = SITUATIONS["second message, before reminder"]
+
+# The first version and its two repairs
 
 
-def test_the_first_version_answers_a_shortened_message_twice() -> None:
-    assert play(first.to_answer, SHORTENED) == [1, 1]
+def test_the_first_version_reminds_twice_of_a_text_that_was_cut() -> None:
+    assert play(first.to_remind, CUT) == [1, 1]
 
 
-def test_the_repair_answers_a_shortened_message_once() -> None:
-    assert play(patched.to_answer, SHORTENED) == [1]
+def test_repair_1_reminds_once_of_a_text_that_was_cut() -> None:
+    assert play(repair_1, CUT) == [1]
 
 
-def test_the_first_version_answers_a_late_reply() -> None:
-    assert play(first.to_answer, LATE_REPLY) == [1, 2]
+def test_repair_1_still_reminds_of_a_colleagues_note() -> None:
+    assert play(repair_1, NOTE_AFTER) == [1, 3]
 
 
-def test_the_repair_loses_a_late_reply() -> None:
-    assert play(patched.to_answer, LATE_REPLY) == [1]
+def test_repair_2_does_not_remind_of_a_colleagues_note() -> None:
+    assert play(repair_2, NOTE_AFTER) == [1]
 
 
-def test_the_definition_answers_a_shortened_message_once() -> None:
-    assert play(defined.to_answer, SHORTENED) == [1]
+def test_the_first_version_reminds_of_a_second_message() -> None:
+    assert play(first.to_remind, SECOND_BEFORE) == [1, 2]
 
 
-def test_the_definition_answers_a_late_reply() -> None:
-    assert play(defined.to_answer, LATE_REPLY) == [1, 2]
+def test_repair_1_loses_a_second_message() -> None:
+    assert play(repair_1, SECOND_BEFORE) == [1]
 
 
-def test_the_first_version_answers_an_internal_note() -> None:
-    assert play(first.to_answer, INTERNAL_NOTE) == [1, 3]
+def test_repair_2_still_loses_the_second_message() -> None:
+    assert play(repair_2, SECOND_BEFORE) == [1]
 
 
-def test_the_repair_answers_an_internal_note() -> None:
-    assert play(patched.to_answer, INTERNAL_NOTE) == [1, 3]
+def test_repair_2_loses_a_message_that_a_colleagues_note_follows() -> None:
+    read = (QUESTION, REMINDER, SECOND, CHECKED)
+
+    assert play(repair_2, read) == [1]
 
 
-def test_the_definition_gives_an_internal_note_no_answer() -> None:
-    assert play(defined.to_answer, INTERNAL_NOTE) == [1]
+def test_the_question_is_longer_than_the_limit() -> None:
+    assert len(QUESTION.text) > LIMIT
 
 
-def test_a_ticket_without_a_message_needs_no_answer() -> None:
-    assert defined.to_answer((CHECKED,), set()) is None
+# The definition
 
 
-def test_an_internal_note_does_not_hide_a_reply() -> None:
-    assert play(defined.to_answer, HIDDEN_REPLY) == [1, 2]
+def test_the_definition_reminds_once_of_a_text_that_was_cut() -> None:
+    assert play(defined.to_remind, CUT) == [1]
 
 
-def test_the_agent_is_silent_after_a_public_answer_of_a_colleague() -> None:
-    assert play(defined.to_answer, STAFF_ANSWER) == [1]
+def test_the_definition_does_not_remind_of_a_colleagues_note() -> None:
+    assert play(defined.to_remind, NOTE_AFTER) == [1]
 
 
-def test_an_internal_note_is_no_message() -> None:
-    assert defined.is_message(QUESTION)
-    assert not defined.is_message(CHECKED)
+def test_the_definition_reminds_of_a_second_message() -> None:
+    assert play(defined.to_remind, SECOND_BEFORE) == [1, 2]
+
+
+def test_the_definition_finds_a_message_before_a_colleagues_note() -> None:
+    read = (QUESTION, REMINDER, SECOND, CHECKED)
+
+    assert play(defined.to_remind, read) == [1, 2]
+
+
+def test_the_definition_reminds_of_two_messages_in_one_run() -> None:
+    assert defined.to_remind((QUESTION, SECOND), set()) == [QUESTION, SECOND]
+
+
+def test_the_definition_reminds_although_a_colleague_has_answered() -> None:
+    assert defined.to_remind((QUESTION, PUBLIC), set()) == [QUESTION]
+
+
+def test_a_ticket_without_a_message_needs_no_reminder() -> None:
+    assert defined.to_remind((CHECKED,), set()) == []
+
+
+def test_the_definition_differs_from_repair_2_only_for_the_lost_message() -> None:
+    assert differences(repair_2, defined.to_remind) == [
+        "second message, before reminder   [1] -> [1, 2]",
+    ]
+
+
+def test_the_table_wants_two_reminders_for_two_messages() -> None:
+    read = SITUATIONS["second message, after reminder"]
+
+    assert len(play(defined.to_remind, read)) == 2
+    assert after.WANTED["second message, after reminder"] == 2
+
+
+# The comparison of two versions
+
+
+def test_the_comparison_shows_what_repair_1_has_taken_away() -> None:
+    assert differences(first.to_remind, repair_1) == [
+        "a long text gets cut              [1, 1] -> [1]",
+        "colleague's note, before reminder [1, 3] -> [1]",
+        "second message, before reminder   [1, 2] -> [1]",
+    ]
+
+
+def test_the_comparison_sees_a_reminder_about_another_entry() -> None:
+    read = (QUESTION, REMINDER, SECOND, CHECKED)
+
+    assert play(repair_1, read) == [1, 3]
+    assert play(defined.to_remind, read) == [1, 2]
+
+
+def test_a_version_does_not_differ_from_itself() -> None:
+    assert differences(repair_2, repair_2) == []
+
+
+def test_both_tables_want_the_same() -> None:
+    assert before.WANTED.items() <= after.WANTED.items()
 
 
 # What to do after a round
 
 
 def test_two_findings_with_one_cause_ask_for_a_definition() -> None:
-    findings = [Finding("1", "message", "major", open=False)]
+    closed = Finding("two reminders", "message", "serious", open=False)
+    second = Finding("a colleague's note", "message", "serious")
 
-    findings.append(Finding("2", "message", "major"))
-
-    assert next_step(findings, NONE) == "define: message"
+    assert next_step([closed, second], NONE) == "define: message"
 
 
 def test_two_findings_with_two_causes_ask_for_repairs() -> None:
-    findings = [Finding("1", "message", "major"), Finding("2", "names", "major")]
+    one = Finding("two reminders", "message", "serious")
+    other = Finding("wrong hour", "time zone", "serious")
 
-    assert next_step(findings, NONE) == "repair, then review again"
+    assert next_step([one, other], NONE) == "repair, then review again"
 
 
-def test_a_cause_with_a_definition_asks_for_repairs() -> None:
-    findings = [Finding("1", "message", "major"), Finding("2", "message", "major")]
+def test_a_cause_that_comes_back_corrects_the_definition() -> None:
+    finding = Finding("a colleague's note", "message", "serious")
 
-    step = next_step(findings, frozenset({"message"}))
+    step = next_step([finding], frozenset({"message"}))
 
-    assert step == "repair, then review again"
+    assert step == "correct the definition: message"
+
+
+def test_a_repeated_cause_is_seen_behind_another_finding() -> None:
+    closed = Finding("two reminders", "message", "serious", open=False)
+    other = Finding("wrong hour", "time zone", "serious")
+    second = Finding("a colleague's note", "message", "serious")
+
+    assert next_step([closed, other, second], NONE) == "define: message"
+
+
+def test_a_closed_serious_finding_does_not_block_a_stop() -> None:
+    closed = Finding("two reminders", "message", "serious", open=False)
+    small = Finding("a strange name", "names", "small")
+
+    assert next_step([closed, small], NONE) == "stop, with a name"
 
 
 def test_two_small_findings_with_one_cause_allow_a_stop() -> None:
-    findings = [Finding("1", "typing", "minor"), Finding("2", "typing", "minor")]
+    one = Finding("a typing error", "spelling", "small")
+    other = Finding("another one", "spelling", "small")
 
-    assert next_step(findings, NONE) == "stop, with a name"
+    assert next_step([one, other], NONE) == "stop, with a name"
 
 
 def test_a_small_first_finding_counts_for_the_cause() -> None:
-    findings = [Finding("1", "message", "minor"), Finding("2", "message", "major")]
+    small = Finding("a strange name", "message", "small")
+    serious = Finding("two reminders", "message", "serious")
 
-    assert next_step(findings, NONE) == "define: message"
-
-
-def test_an_open_major_finding_never_allows_a_stop() -> None:
-    assert next_step([Finding("1", "names", "major")], NONE) != "stop, with a name"
+    assert next_step([small, serious], NONE) == "define: message"
 
 
-def test_an_unknown_severity_never_allows_a_stop() -> None:
-    assert next_step([Finding("1", "names", "Major")], NONE) != "stop, with a name"
+def test_an_open_serious_finding_never_allows_a_stop() -> None:
+    finding = Finding("two reminders", "message", "serious")
+
+    assert next_step([finding], NONE) == "repair, then review again"
 
 
-def test_an_open_minor_finding_allows_a_stop() -> None:
-    assert next_step([Finding("1", "names", "minor")], NONE) == "stop, with a name"
+def test_an_unknown_severity_counts_as_serious() -> None:
+    finding = Finding("two reminders", "message", "Small")
+
+    assert next_step([finding], NONE) == "repair, then review again"

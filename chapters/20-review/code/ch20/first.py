@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from .ticket import Entry, Read
+from ch20.ticket import Entry, Read
 
 
 # region: first
-def to_answer(read: Read, done: set[str]) -> Entry | None:
+def to_remind(read: Read, done: set[str]) -> list[Entry]:
     others = [entry for entry in read if entry.kind != "agent"]
     newest = others[-1]
     if newest.text in done:
-        return None
+        return []
     done.add(newest.text)
-    return newest
+    return [newest]
 
 
 # endregion: first

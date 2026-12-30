@@ -6,25 +6,29 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-# region: next
-SMALL = ("minor", "nit")
 
-
+# region: finding
 @dataclass(frozen=True)
 class Finding:
-    id: str
-    cause: str
-    severity: str
-    open: bool = True
+    what: str
+    cause: str  # the question that nobody had answered
+    severity: str  # "serious" or "small"
+    open: bool = True  # the checker closes it, in the next round
 
 
+# endregion: finding
+
+
+# region: next
 def next_step(findings: Sequence[Finding], defined: frozenset[str]) -> str:
-    causes = Counter(finding.cause for finding in findings)
-    serious = [f for f in findings if f.open and f.severity not in SMALL]
+    serious = [f for f in findings if f.open and f.severity != "small"]
     if not serious:
         return "stop, with a name"
+    seen = Counter(finding.cause for finding in findings)
     for finding in serious:
-        if causes[finding.cause] > 1 and finding.cause not in defined:
+        if finding.cause in defined:
+            return f"correct the definition: {finding.cause}"
+        if seen[finding.cause] > 1:
             return f"define: {finding.cause}"
     return "repair, then review again"
 
