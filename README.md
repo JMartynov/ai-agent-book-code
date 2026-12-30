@@ -52,7 +52,7 @@ python -m ch01.demo
 | 20 | [Review until it holds](chapters/20-review) | `uv run --directory chapters/20-review/code python -m ch20.demo` |
 | 21 | [Meet the real model early](chapters/21-real-model) | `uv run --directory chapters/21-real-model/code python -m ch21.demo` |
 | 22 | [A green build must say what it checked](chapters/22-pipeline) | `uv run --directory chapters/22-pipeline/code python -m ch22.demo` |
-| 23 | [Let the agent into the pipeline](chapters/23-agents-in-ci) | `uv run --directory chapters/23-agents-in-ci/code python -m ch23.demo` |
+| 23 | [A good run does not erase a bad one](chapters/23-agents-in-ci) | `uv run --directory chapters/23-agents-in-ci/code python -m ch23.demo` |
 | 24 | [Cross the irreversible line](chapters/24-approval) | `uv run --directory chapters/24-approval/code python -m ch24.demo` |
 | 25 | [Attack your own system](chapters/25-attacks) | `uv run --directory chapters/25-attacks/code python -m ch25.demo` |
 | 26 | [Know the limits of rules](chapters/26-limits-of-rules) | `uv run --directory chapters/26-limits-of-rules/code python -m ch26.demo` |

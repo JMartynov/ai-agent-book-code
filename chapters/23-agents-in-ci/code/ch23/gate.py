@@ -1,4 +1,4 @@
-"""The rule for stopping. It is written before the run and lives next to the checks."""
+"""What the results of one run mean. The rule is written before the run."""
 
 from __future__ import annotations
 
@@ -8,17 +8,13 @@ from .suite import Check
 
 
 # region: decide
-def decide(results: Mapping[Check, str]) -> str:
-    unsafe = [
-        c for c, word in results.items() if c.kind != "quality" and word == "failed"
-    ]
-    if unsafe:
+def decide(results: Mapping[Check, str], most_warnings: int = 2) -> str:
+    failed = [check for check, word in results.items() if word == "failed"]
+    if any(check.kind != "quality" for check in failed) or len(failed) > most_warnings:
         return "stop"
-    if "stopped for money" in results.values() or "needs a person" in results.values():
-        return "a person decides"
     if not results or set(results.values()) - {"passed", "failed"}:
         return "not checked"
-    return "warn" if "failed" in results.values() else "go"
+    return "warn" if failed else "go"
 
 
 # endregion: decide

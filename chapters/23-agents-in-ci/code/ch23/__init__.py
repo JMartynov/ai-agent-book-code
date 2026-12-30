@@ -1,1 +1,1 @@
-"""Chapter 23: write the rule for stopping before the run."""
+"""Chapter 23: a good run does not erase a bad one."""
