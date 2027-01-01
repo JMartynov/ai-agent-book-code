@@ -1,8 +1,8 @@
 """The policy of chapter 1, small enough to run on its own.
 
-``decide`` is copied unchanged from the project of the book. The check that compares the
-two runs with the text of the book, not here. The types around it are reduced to what the
-chapter needs.
+``decide`` is copied unchanged from the project of the book. The check that
+compares the two runs with the text of the book, not here. The types around it are
+reduced to what the chapter needs.
 """
 
 from __future__ import annotations
